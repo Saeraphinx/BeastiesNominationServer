@@ -40,8 +40,10 @@
   let showProgressDialogOpen = $state(false);
   let judgeStats: Record<string, { submissionCount: number; votes: number }> | null = $state(null);
   async function showProgressDialog(selectedId: number) {
+    judgeStats = null;
     showProgressDialogOpen = true;
     judgeStats = await getJudgeStats(selectedId);
+    
   }
 </script>
 
