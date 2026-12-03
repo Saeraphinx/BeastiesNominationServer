@@ -171,16 +171,26 @@ export const getVotes = query(z.object({
     return votes.map(vote => vote.toJSON());
 });
 
-export const getJudgeStats = query(async () => {
+export const getJudgeStats = query(z.number().optional(), async (input) => {
     const { judge } = await getJudgeFromEvent();
 
     if (!judge.roles.includes("judge") && !judge.roles.includes("admin")) {
         throw new Error("Unauthorized");
     }
 
+    let targetJudge: Judge | null = null;
+    if (input && judge.roles.includes("admin")) {
+        targetJudge = await Judge.findByPk(input);
+        if (!targetJudge) {
+            throw new Error("Judge not found");
+        }
+    } else {
+        targetJudge = judge;
+    }
+
     const allSubmissions = await SortedSubmission.findAll({
         where: {
-            category: judge.permittedCategories
+            category: targetJudge.permittedCategories
         }
     // convert to record categoryname, object
     }).then(submissions => {
@@ -197,7 +207,7 @@ export const getJudgeStats = query(async () => {
 
     const votes = await JudgeVote.findAll({
         where: {
-            judgeId: judge.id,
+            judgeId: targetJudge.id,
             submissionId: submissionIds,
             score: {[Op.ne]: `-1`}
         },

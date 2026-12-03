@@ -10,6 +10,7 @@
   import { SortedSubmissionsCategory } from "../../../lib/shared/goodies";
   import { m } from "../../../lib/paraglide/messages";
   import type { ClassValue } from "svelte/elements";
+  import { getJudgeStats } from "../../api/judging.remote";
 
   let judges: InferAttributes<Judge>[] = $state([]);
   onMount(async () => {
@@ -34,6 +35,13 @@
   function openCategoriesDialog(judgeId: number) {
     selectedJudgeId = judgeId;
     showCategoriesDialog = true;
+  }
+
+  let showProgressDialogOpen = $state(false);
+  let judgeStats: Record<string, { submissionCount: number; votes: number }> | null = $state(null);
+  async function showProgressDialog(selectedId: number) {
+    showProgressDialogOpen = true;
+    judgeStats = await getJudgeStats(selectedId);
   }
 </script>
 
@@ -73,6 +81,9 @@
                 <Button onclick={async () => await editJudgeRoles(judge.id, "sort", "add")}>Add Sort</Button>
               {/if}
               <Button onclick={() => openCategoriesDialog(judge.id)}>Edit Categories</Button>
+              {#if judge.roles.includes("judge")}
+                <Button onclick={() => showProgressDialog(judge.id)}>View Progress</Button>
+              {/if}
             </td>
           </tr>
         {/each}
@@ -142,7 +153,8 @@
             const result = await moveSubmission({ submissionId: parseInt(moveSubmissionSubmissionId), newCategory: moveSubmissionNewCategory as SortedSubmissionsCategory });
             toast.success(`Moved submission ${moveSubmissionSubmissionId} successfully.`);
           }
-        }}>Move Submission</Button>
+        }}>Move Submission</Button
+      >
     </div>
     <div class={oneShotClass} id="delete-sorted-submission">
       {let deleteSubmissionId = $state("")}
@@ -164,7 +176,8 @@
               toast.success(`Deleted submission ${deleteSubmissionId} successfully.`);
             }
           }
-        }}>Delete Submission</Button>
+        }}>Delete Submission</Button
+      >
     </div>
     <div class={oneShotClass} id="set-user-beatsaver-ids">
       {let bsIdJudgeId = $state("")}
@@ -185,17 +198,25 @@
       </div>
       <Button
         onclick={async () => {
-            let judge = judges.find(j => j.id === parseInt(bsIdJudgeId));
-            if (!judge) {
-              toast.error(`Judge with ID ${bsIdJudgeId} not found.`);
-              return;
-            }
-            bsIds = judge.beatSaverIds.join(",");
-        }}>Load BeatSaver IDs</Button>
+          let judge = judges.find((j) => j.id === parseInt(bsIdJudgeId));
+          if (!judge) {
+            toast.error(`Judge with ID ${bsIdJudgeId} not found.`);
+            return;
+          }
+          bsIds = judge.beatSaverIds.join(",");
+        }}>Load BeatSaver IDs</Button
+      >
       <Button
         onclick={async () => {
-          if (bsIdJudgeId && !isNaN(parseInt(bsIdJudgeId)) && (bsIds.split(",").map(id => id.trim())).every(id => !isNaN(parseInt(id)))) {
-            const result = await setUserBSId({ judgeId: parseInt(bsIdJudgeId), bsId: bsIds.split(",").map(id => id.trim()) });
+          if (
+            bsIdJudgeId &&
+            !isNaN(parseInt(bsIdJudgeId)) &&
+            bsIds
+              .split(",")
+              .map((id) => id.trim())
+              .every((id) => !isNaN(parseInt(id)))
+          ) {
+            const result = await setUserBSId({ judgeId: parseInt(bsIdJudgeId), bsId: bsIds.split(",").map((id) => id.trim()) });
             if (`error` in result) {
               toast.error(result.error);
             } else {
@@ -203,7 +224,8 @@
               toast.success(`Set BeatSaver IDs for judge ${bsIdJudgeId} successfully.`);
             }
           }
-        }}>Set BeatSaver IDs</Button>
+        }}>Set BeatSaver IDs</Button
+      >
     </div>
     <div class={oneShotClass} id="update-null-values">
       <div class={oneShotTextClass}>
@@ -214,7 +236,8 @@
         onclick={async () => {
           const result = await updateNullValues();
           toast.success(`Updated ${result.updatedCount} submissions with null values.`);
-        }}>Update Null Values</Button>
+        }}>Update Null Values</Button
+      >
     </div>
     <div class={oneShotClass} id="run-involved-check">
       <div class={oneShotTextClass}>
@@ -266,6 +289,32 @@
           await refreshJudges();
         }}>Save</Button
       >
+    </div>
+  </div>
+</Dialog>
+
+<Dialog bind:showDialog={showProgressDialogOpen}>
+  <div class="w-full max-w-xl bg-black/90" role="presentation" onclick={(e) => e.stopPropagation()}>
+    
+    <p class="m-2 text-2xl">Judge Stats</p>
+    {#if judgeStats}
+    <div class="flex-col-center gap-2 mt-4 bg-black/50 p-4 rounded-2xl">
+      <p class="text-xl font-bold">Vote Summary</p>
+      {#each Object.entries(judgeStats) as [category, summary]}
+        {let percentage = (summary.votes / (summary.submissionCount || 1)) * 100}
+        <div class="grid grid-cols-[1fr_2fr] gap-4">
+          <p>{m[`common.sortedCategories.${category as SortedSubmissionsCategory}.dropdown`]()}</p>
+          <span class="w-64 rounded-2xl bg-gray-500">
+            <span class="rounded-2xl bg-green-500 text-center whitespace-nowrap" style="width: {percentage}%; display: inline-block;"><p class="px-4 ">{percentage.toFixed(1)}% - {summary.votes}/{summary.submissionCount}</p></span>
+          </span>
+        </div>
+      {/each}
+    </div>
+    {:else}
+      <p class="m-2">Loading...</p>
+    {/if}
+    <div class="my-2 flex-row-center gap-4">
+      <Button class="bg-white/10" onclick={() => (showProgressDialogOpen = false)}>Close</Button>
     </div>
   </div>
 </Dialog>
