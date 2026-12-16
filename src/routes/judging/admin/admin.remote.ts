@@ -1,10 +1,12 @@
 import { command, query } from "$app/server";
-import type { InferAttributes, WhereOptions } from "sequelize";
+import { Op, type InferAttributes, type WhereOptions } from "sequelize";
 import { getJudgeFromEvent } from "../../../lib/server/auth";
 import { Judge, JudgeVote, SortedSubmission } from "../../../lib/server/database";
 import { z } from "zod";
 import { isNameRequiredSortedSubmission, SortedSubmissionsCategory } from "../../../lib/shared/goodies";
-import { getBeatSaverMaps } from "../../api/judging.remote";
+import { getBeatSaverMaps, getBeatSaverUsers } from "../../api/judging.remote";
+import type { BSMap, BSPlaylist, BSUser } from "../../../lib/shared/beatsaverTypes";
+import { Logger } from "../../../lib/server/logger";
 
 
 // #region User Management
@@ -214,4 +216,83 @@ export const runInvolvedCheck = command(async () => {
     }
 
     return { success: true, updatedCount };
+});
+
+export const getFinalVotes = command(z.object({
+    category: z.enum(SortedSubmissionsCategory)
+}) ,async ({ category }) => {
+    const { judge } = await getJudgeFromEvent();
+    if (!judge.roles.includes("admin")) {
+        throw new Error("Unauthorized");
+    }
+
+    Logger.log(`User ${judge.id} getting final votes for category ${category}`);
+
+    const submissions = await SortedSubmission.findAll({
+        where: { category }
+    });
+    const judgeVotes = await JudgeVote.findAll({
+        where: {
+            submissionId: submissions.map(s => s.id)
+        }
+    });
+
+    // cant use contains cuz sqlite
+    const judges = await Judge.findAll({ attributes: ["permittedCategories"] });
+    const judgeCount = judges.filter(j => j.permittedCategories.includes(category)).length;
+
+    const results = [];
+
+    for (const submission of submissions) {
+        const votes = judgeVotes.filter(v => v.submissionId === submission.id);
+        const votesWithoutInvolved = votes.filter(v => v.score !== `0.5`);
+
+        const judgesCountMinusInvolved = judgeCount - (votes.length - votesWithoutInvolved.length);
+
+        const totalScore = votes.filter(v => Number(v.score) === 1).length / judgeCount;
+        const adjustedScore = votesWithoutInvolved.filter(v => Number(v.score) === 1).length / judgesCountMinusInvolved;
+        results.push({
+            submission: submission,
+            voteCount: votes.length,
+            voteCountWithoutInvolved: votesWithoutInvolved.length,
+            totalYes: votes.filter(v => Number(v.score) === 1).length,
+            totalScore: isNaN(totalScore) ? 0 : Math.round(totalScore * 100),
+            adjustedScore: isNaN(adjustedScore) ? 0 : Math.round(adjustedScore * 100)
+        });
+    }
+
+    results.sort((a, b) => b.adjustedScore - a.adjustedScore);
+    let string = "| ID | Submission | Votes | Votes w/o Involved | Total Score | Adjusted Score |\n| --- | --- | ---: | ---: | ---: | ---: |\n";
+    let bsrCache = new Map<string, string>();
+    switch (category) {
+        case SortedSubmissionsCategory.LighterOfTheYear:
+        case SortedSubmissionsCategory.MapperOfTheYear:
+        case SortedSubmissionsCategory.RookieLighterOfTheYear:
+        case SortedSubmissionsCategory.RookieMapperOfTheYear:
+            let userIds = results.map(result => result.submission.name!);
+            let users = await getBeatSaverUsers(userIds);
+            for (const user of users) {
+                bsrCache.set(user.id.toString(), `[${user.id}] ${user.name.replaceAll("|", " ")}`);
+            }
+            break;
+        case SortedSubmissionsCategory.PackOfTheYear:
+            break;
+        case SortedSubmissionsCategory.OST:
+            for (const result of results) {
+                bsrCache.set(result.submission.name!, result.submission.name?.replaceAll("|", " - ")!);
+            }
+            break;
+        default:
+            let bsrKeys = results.map(result => result.submission.bsrId!);
+            let maps = await getBeatSaverMaps(bsrKeys);
+            for (const map of maps) {
+                bsrCache.set(map.id, `[${map.id}] ${map.name.replaceAll("|", " ")}`);
+            }
+    }
+    for (const result of results) {
+        let submissionName = bsrCache.get(result.submission.bsrId ?? result.submission.name!.toString()) ?? `Sorted Submission ${result.submission.id}`;
+        string += `| ${result.submission.id} | ${submissionName} | ${result.totalYes}/${result.voteCount} | ${result.totalYes}/${result.voteCountWithoutInvolved} | ${result.totalScore} | ${result.adjustedScore} |\n`;
+    }
+
+    return string;
 });

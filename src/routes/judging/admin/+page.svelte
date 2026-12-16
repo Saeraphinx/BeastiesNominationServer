@@ -2,7 +2,7 @@
   import type { InferAttributes } from "sequelize";
   import { onMount } from "svelte";
   import type { Judge } from "../../../lib/server/database";
-  import { deleteSortedSubmission, editUserRole, getUsers, moveSubmission, resetVotes, runInvolvedCheck, setUserBSId, setUserCategories, updateNullValues } from "./admin.remote";
+  import { deleteSortedSubmission, editUserRole, getFinalVotes, getUsers, moveSubmission, resetVotes, runInvolvedCheck, setUserBSId, setUserCategories, updateNullValues } from "./admin.remote";
   import Button from "../../../lib/components/common/Button.svelte";
   import { toast } from "svelte-sonner";
   import { flip } from "svelte/animate";
@@ -251,6 +251,30 @@
           const result = await runInvolvedCheck();
           toast.success(`Involved check completed successfully.`);
         }}>Run Involved Check</Button
+      >
+    </div>
+    <div class={oneShotClass} id="get-final-votes">
+      {let finalVotesCategory = $state(SortedSubmissionsCategory.MapperOfTheYear)}
+      <div class={oneShotTextClass}>
+        <p class="text-2xl/tight">Get Final Votes</p>
+        <p class="text-gray-300">Get the final vote summary for a category, excluding votes from involved mappers.</p>
+      </div>
+      <select id="new-category-select" bind:value={finalVotesCategory}>
+          {#each Object.values(SortedSubmissionsCategory) as category}
+            <option value={category}>{m[`common.sortedCategories.${category as SortedSubmissionsCategory}.dropdown`]()}</option>
+          {/each}
+        </select>
+      <Button
+        onclick={async () => {
+          const result = await getFinalVotes({ category: finalVotesCategory });
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(new Blob([result], { type: "text/markdown" }));
+          link.download = `2026-final-votes-${finalVotesCategory}.md`;
+          link.click();
+          URL.revokeObjectURL(link.href);
+          link.remove();
+          toast.success(`Final votes retrieved successfully.`);
+        }}>Get Final Votes</Button
       >
     </div>
   </div>
