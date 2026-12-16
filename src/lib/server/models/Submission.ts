@@ -1,6 +1,6 @@
 import { Op, type CreationOptional, type InferAttributes, type InferCreationAttributes, type NonAttribute, type WhereOptions } from "sequelize";
 import { AllowNull, Column, CreatedAt, DataType, Default, DeletedAt, Model, PrimaryKey, Table, UpdatedAt } from "sequelize-typescript";
-import { type Characteristic, type Difficulty, SubmissionCategory, type FilterStatus, isNameRequired, validateEnumValue, isDiffCharRequired, NominationStatusResponse, RequestSubmissionStatus, CharacteristicEnum } from "../../shared/goodies";
+import { type Characteristic, type Difficulty, SubmissionCategory, type FilterStatus, isNameRequired, validateEnumValue, isDiffCharRequired, NominationStatusResponse, RequestSubmissionStatus, CharacteristicEnum, submissionEndDate } from "../../shared/goodies";
 
 @Table({
     tableName: "submissions",
@@ -69,6 +69,10 @@ export class Submission extends Model<InferAttributes<Submission>, InferCreation
     private static bypassKeys = [`4c036`, `4c7af`].map((key) => parseInt(key, 16));
 
     public static validateSubmission(content: { category: SubmissionCategory; bsrId?: string; name?: string; difficulty?: Difficulty; characteristic?: Characteristic }): RequestSubmissionStatus {
+        if (new Date() > submissionEndDate) {
+            return RequestSubmissionStatus.Invalid;
+        }
+
         let isName = isNameRequired(content.category);
         let isDiffChar = isDiffCharRequired(content.category);
 
