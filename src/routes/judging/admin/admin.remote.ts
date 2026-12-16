@@ -11,7 +11,7 @@ import { Logger } from "../../../lib/server/logger";
 
 // #region User Management
 export const getUsers = query(async () => {
-    const { judge } = await getJudgeFromEvent(); 
+    const { judge } = await getJudgeFromEvent();
     if (!judge.roles.includes("admin")) {
         throw new Error("Unauthorized");
     }
@@ -24,7 +24,7 @@ export const editUserRole = command(z.object({
     role: z.enum([`sort`, `judge`]),
     addOrRemove: z.enum([`add`, `remove`])
 }), async ({ judgeId, role, addOrRemove }) => {
-    const { judge } = await getJudgeFromEvent(); 
+    const { judge } = await getJudgeFromEvent();
     if (!judge.roles.includes("admin")) {
         throw new Error("Unauthorized");
     }
@@ -48,7 +48,7 @@ export const setUserCategories = command(z.object({
     judgeId: z.number(),
     categories: z.array(z.string())
 }), async ({ judgeId, categories }) => {
-    const { judge } = await getJudgeFromEvent(); 
+    const { judge } = await getJudgeFromEvent();
     if (!judge.roles.includes("admin")) {
         throw new Error("Unauthorized");
     }
@@ -67,7 +67,7 @@ export const setUserBSId = command(z.object({
     judgeId: z.number(),
     bsId: z.array(z.string())
 }), async ({ judgeId, bsId }) => {
-    const { judge } = await getJudgeFromEvent(); 
+    const { judge } = await getJudgeFromEvent();
     if (!judge.roles.includes("admin")) {
         return { error: "Unauthorized" };
     }
@@ -88,7 +88,7 @@ export const resetVotes = command(z.object({
     category: z.string(),
     judgeId: z.number().optional()
 }), async ({ category, judgeId }) => {
-    const { judge } = await getJudgeFromEvent(); 
+    const { judge } = await getJudgeFromEvent();
     if (!judge.roles.includes("admin")) {
         throw new Error("Unauthorized");
     }
@@ -114,7 +114,7 @@ export const moveSubmission = command(z.object({
     submissionId: z.number(),
     newCategory: z.enum(SortedSubmissionsCategory)
 }), async ({ submissionId, newCategory }) => {
-    const { judge } = await getJudgeFromEvent(); 
+    const { judge } = await getJudgeFromEvent();
     if (!judge.roles.includes("admin")) {
         throw new Error("Unauthorized");
     }
@@ -133,7 +133,7 @@ export const moveSubmission = command(z.object({
 export const deleteSortedSubmission = command(z.object({
     submissionId: z.number()
 }), async ({ submissionId }) => {
-    const { judge } = await getJudgeFromEvent(); 
+    const { judge } = await getJudgeFromEvent();
     if (!judge.roles.includes("admin")) {
         return { error: "Unauthorized" };
     }
@@ -149,20 +149,20 @@ export const deleteSortedSubmission = command(z.object({
 });
 
 export const updateNullValues = command(async () => {
-    const { judge } = await getJudgeFromEvent(); 
+    const { judge } = await getJudgeFromEvent();
     if (!judge.roles.includes("admin")) {
         throw new Error("Unauthorized");
     }
 
     const hasNullValues = await SortedSubmission.findAll({
-        where: { 
+        where: {
             hash: null
         }
     }).then(s => s.filter(submission => !isNameRequiredSortedSubmission(submission.category)));
 
     const mapIds = hasNullValues.map(submission => submission.bsrId).filter(id => id !== null);
     const mapData = await getBeatSaverMaps(mapIds);
-    
+
     let updatedCount = 0;
     for (const submission of hasNullValues) {
         const map = mapData.find(m => m.id === submission.bsrId);
@@ -172,7 +172,7 @@ export const updateNullValues = command(async () => {
             if (map.collaborators) {
                 involvedMappers.push(...map.collaborators.map(c => c.id.toString()));
             }
-            await submission.update({ 
+            await submission.update({
                 hash: newHash,
                 involvedMappers: involvedMappers
             });
@@ -184,7 +184,7 @@ export const updateNullValues = command(async () => {
 });
 
 export const runInvolvedCheck = command(async () => {
-    const { judge } = await getJudgeFromEvent(); 
+    const { judge } = await getJudgeFromEvent();
     if (!judge.roles.includes("admin")) {
         throw new Error("Unauthorized");
     }
@@ -218,9 +218,46 @@ export const runInvolvedCheck = command(async () => {
     return { success: true, updatedCount };
 });
 
+export const checkDuplicateVotes = command(z.object({
+    shouldRemove: z.boolean()
+}), async ({ shouldRemove }) => {
+    const { judge } = await getJudgeFromEvent();
+    if (!judge.roles.includes("admin")) {
+        throw new Error("Unauthorized");
+    }
+
+    const votes = await JudgeVote.findAll();
+    let duplicates: JudgeVote[] = [];
+    let toRemove: JudgeVote[] = [];
+    let count = 0;
+    for (let vote of votes) {
+        let duplicate = votes.find((v) => v.id !== vote.id && v.submissionId == vote.submissionId && v.judgeId == vote.judgeId);
+        if (duplicate) {
+            duplicates.push(vote);
+            count++;
+            if (vote.updatedAt < duplicate.updatedAt) {
+                toRemove.push(vote);
+            } else {
+                toRemove.push(duplicate);
+            }
+        }
+        toRemove = Array.from(new Set(toRemove));
+        toRemove.forEach(async (v) => {
+            if (shouldRemove) {
+                await v.destroy().catch((err) => {
+                    Logger.error(`Error removing duplicate vote ${v.id}: ${err}`, `Admin`);
+                });
+            }
+        });
+    }
+
+    Logger.log(`User ${judge.id} found ${count} duplicate votes${shouldRemove ? " and removed duplicates" : ""}`, `Admin`);
+    return { success: true, duplicateCount: count };
+});
+
 export const getFinalVotes = command(z.object({
     category: z.enum(SortedSubmissionsCategory)
-}) ,async ({ category }) => {
+}), async ({ category }) => {
     const { judge } = await getJudgeFromEvent();
     if (!judge.roles.includes("admin")) {
         throw new Error("Unauthorized");
@@ -228,18 +265,21 @@ export const getFinalVotes = command(z.object({
 
     Logger.log(`User ${judge.id} getting final votes for category ${category}`);
 
+    // cant use contains cuz sqlite
+    const judges = await Judge.findAll().then(judges => judges.filter(j => j.permittedCategories.includes(category)));
+    const judgeCount = judges.length;
+
     const submissions = await SortedSubmission.findAll({
-        where: { category }
-    });
+        where: { 
+            category
+        }
+    })
     const judgeVotes = await JudgeVote.findAll({
         where: {
+            judgeId: judges.map(j => j.id),
             submissionId: submissions.map(s => s.id)
         }
-    });
-
-    // cant use contains cuz sqlite
-    const judges = await Judge.findAll({ attributes: ["permittedCategories"] });
-    const judgeCount = judges.filter(j => j.permittedCategories.includes(category)).length;
+    })
 
     const results = [];
 
@@ -249,7 +289,7 @@ export const getFinalVotes = command(z.object({
 
         const judgesCountMinusInvolved = judgeCount - (votes.length - votesWithoutInvolved.length);
 
-        const totalScore = votes.filter(v => Number(v.score) === 1).length / judgeCount;
+        const totalScore = (votes.filter(v => Number(v.score) === 1).length + (votes.filter(v => Number(v.score) === 0.5).length * 0.5)) / judgeCount;
         const adjustedScore = votesWithoutInvolved.filter(v => Number(v.score) === 1).length / judgesCountMinusInvolved;
         results.push({
             submission: submission,
@@ -285,8 +325,11 @@ export const getFinalVotes = command(z.object({
         default:
             let bsrKeys = results.map(result => result.submission.bsrId!);
             let maps = await getBeatSaverMaps(bsrKeys);
-            for (const map of maps) {
-                bsrCache.set(map.id, `[${map.id}] ${map.name.replaceAll("|", " ")}`);
+            for (const result of results) {
+                let map = maps.find(m => m.id === result.submission.bsrId);
+                if (map) {
+                    bsrCache.set(map.id, `[${map.id} - ${result.submission.difficulty}] ${map.name}`.replaceAll("|", " "));
+                }
             }
     }
     for (const result of results) {

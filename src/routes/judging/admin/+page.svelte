@@ -2,7 +2,7 @@
   import type { InferAttributes } from "sequelize";
   import { onMount } from "svelte";
   import type { Judge } from "../../../lib/server/database";
-  import { deleteSortedSubmission, editUserRole, getFinalVotes, getUsers, moveSubmission, resetVotes, runInvolvedCheck, setUserBSId, setUserCategories, updateNullValues } from "./admin.remote";
+  import { checkDuplicateVotes, deleteSortedSubmission, editUserRole, getFinalVotes, getUsers, moveSubmission, resetVotes, runInvolvedCheck, setUserBSId, setUserCategories, updateNullValues } from "./admin.remote";
   import Button from "../../../lib/components/common/Button.svelte";
   import { toast } from "svelte-sonner";
   import { flip } from "svelte/animate";
@@ -251,6 +251,23 @@
           const result = await runInvolvedCheck();
           toast.success(`Involved check completed successfully.`);
         }}>Run Involved Check</Button
+      >
+    </div>
+    <div class={oneShotClass} id="check-duplicate-votes">
+      {let shouldRemoveDuplicates = $state(true)}
+      <div class={oneShotTextClass}>
+        <p class="text-2xl/tight">Check Duplicate Votes</p>
+        <p class="text-gray-300">Check for duplicate votes and optionally remove them, keeping the most recently updated vote.</p>
+        <label class="flex items-center gap-2 text-gray-300">
+          <input type="checkbox" bind:checked={shouldRemoveDuplicates} />
+          Remove duplicate votes
+        </label>
+      </div>
+      <Button
+        onclick={async () => {
+          const result = await checkDuplicateVotes({ shouldRemove: shouldRemoveDuplicates });
+          toast.success(`Found ${result.duplicateCount} duplicate votes.`);
+        }}>Check Duplicate Votes</Button
       >
     </div>
     <div class={oneShotClass} id="get-final-votes">
