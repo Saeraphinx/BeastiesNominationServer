@@ -328,7 +328,7 @@ export const getFinalVotes = command(z.object({
             for (const result of results) {
                 let map = maps.find(m => m.id === result.submission.bsrId);
                 if (map) {
-                    bsrCache.set(map.id, `[${map.id}] ${result.submission.difficulty} - Mapped by: ${map.metadata.levelAuthorName}<br>${map.name}`.replaceAll("|", " "));
+                    bsrCache.set(map.id, `[${map.id}] [${result.submission.difficulty}] [Mapped by: ${map.metadata.levelAuthorName}] ${map.name}`.replaceAll("|", " "));
                 }
             }
     }
