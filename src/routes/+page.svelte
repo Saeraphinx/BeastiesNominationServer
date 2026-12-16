@@ -81,7 +81,6 @@
     `Coldplay | Coldplay - Viva La Vida`,
     `Coldplay | Coldplay - WE PRAY ft. Little Simz, Burna Boy, Elyanna, TINI`,
     `Coldplay | Coldplay - Yellow`,
-
   ];
 
   function resetForm() {
@@ -150,7 +149,7 @@
 </script>
 
 <div class="my-8 flex flex-col items-center justify-center gap-4">
-  <div class="flex w-[90%] max-w-5xl flex-col rounded-lg bg-black/70 p-12 py-8 not-md:p-4 text-center text-wrap wrap-break-word">
+  <div class="flex w-[90%] max-w-5xl flex-col rounded-lg bg-black/70 p-12 py-8 text-center text-wrap wrap-break-word not-md:p-4">
     <h1 class="text-4xl font-bold text-wrap">{m[`homepage.title`]()}</h1>
     <h2 class="text-2xl font-bold text-wrap">{m[`homepage.subtitle`]()}</h2>
     <p class="mt-4 text-lg/snug text-wrap [&>a]:text-cyan-300 [&>a]:transition-colors [&>a]:duration-150 [&>a]:hover:text-cyan-500 [&>a]:hover:underline">
@@ -169,7 +168,7 @@
     <h2 class="text-3xl font-bold">{m[`homepage.form.title`]()}</h2>
     <p class="mb-2 text-lg/snug">{timeString}</p>
     <!-- <p>{m[`homepage.form.description`]()}</p> -->
-    {#if new Date() > submissionEndDate}
+    {#if new Date() < submissionEndDate}
         {#if user && user.service !== `judgeId`}
           <form
             class="relative mx-auto flex max-w-100 flex-col gap-2 text-left"
@@ -354,16 +353,16 @@
             </div>
           </div>
         {:else}
-    {/if}
-      <p class="text-center text-lg/snug italic">{m[`homepage.form.notLoggedIn`]()}</p>
-      <div class="flex flex-row flex-wrap items-center justify-center gap-2">
-        <a href="/api/auth/beatleader">
-          <img src={loginbl} class="w-75 max-w-75 min-w-25" width="300px" alt="Login with BeatLeader" />
-        </a>
-        <a href="/api/auth/beatsaver">
-          <img src={loginbs} class="w-75 max-w-75 min-w-25" width="300px" alt="Login with BeatSaver" />
-        </a>
-      </div>
+          <p class="text-center text-lg/snug italic">{m[`homepage.form.notLoggedIn`]()}</p>
+          <div class="flex flex-row flex-wrap items-center justify-center gap-2">
+            <a href="/api/auth/beatleader">
+              <img src={loginbl} class="w-75 max-w-75 min-w-25" width="300px" alt="Login with BeatLeader" />
+            </a>
+            <a href="/api/auth/beatsaver">
+              <img src={loginbs} class="w-75 max-w-75 min-w-25" width="300px" alt="Login with BeatSaver" />
+            </a>
+          </div>
+        {/if}
     {/if}
   </div>
   <div class="w-[90%] max-w-5xl rounded-lg bg-black/70 p-12 py-4 text-center" id="counts">
