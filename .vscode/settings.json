@@ -9,5 +9,6 @@
     "prettier.configPath": "prettier.config.ts",
     "[svelte]": {
         "editor.defaultFormatter": "svelte.svelte-vscode"
-    }
+    },
+    "js/ts.tsdk.path": "node_modules/typescript"
 }

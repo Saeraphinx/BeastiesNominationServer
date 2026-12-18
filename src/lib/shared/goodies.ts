@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 export const submissionEndDate = new Date(`16 Dec 2026 00:00:00 UTC`);
 export const votingEndDate = new Date(`31 Dec 2026 00:00:00 UTC`);
 
@@ -197,3 +199,37 @@ export function isDiffCharRequiredSortedSubmission(category: string): boolean {
         category != SortedSubmissionsCategory.ModdedMapOfTheYear
     );
 }
+
+// #region voting
+
+export const iPublicVotingConfigSchema = z.object({
+  votingStartDate: z.date(),
+  votingEndDate: z.date(),
+})
+
+export const iPublicVotingFinalistConfigSchema = z.object({
+  ssID: z.number(),
+  bsr: z.string().min(5).max(5).regex(/^[1234567890abcdef]+$/),
+  name: z.string(),
+  artist: z.string().optional(),
+  mapper: z.string(),
+  characteristic: z.enum(CharacteristicEnum),
+  difficulty: z.enum(DifficultyEnum),
+  preview: z.string().min(5).max(5).or(z.url()),
+  cardType: z.enum([`user`, `playlist`, `map`, `ost`])
+})
+
+export const iPublicVotingFinalistsConfigSchema = z.object({
+  categoryCode: z.string(),
+  orderNumber: z.number(),
+  verifiedVotingConfig: z.object({
+    isCommunityOnly: z.boolean(),
+    isRankedVoting: z.boolean()
+  }),
+  finalists: z.array(iPublicVotingFinalistConfigSchema)
+})
+export type IPublicVotingConfig = z.infer<typeof iPublicVotingConfigSchema>;
+export type IPublicVotingFinalistConfig = z.infer<typeof iPublicVotingFinalistConfigSchema>;
+export type IPublicVotingFinalistsConfig = z.infer<typeof iPublicVotingFinalistsConfigSchema>;
+
+// #endregion voting

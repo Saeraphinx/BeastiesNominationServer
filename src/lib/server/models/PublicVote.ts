@@ -24,9 +24,9 @@ export class PublicVote extends Model<InferAttributes<PublicVote>, InferCreation
     @Column(DataType.STRING)
     declare userId: string;
 
-    @AllowNull(true)
-    @Column(DataType.STRING)
-    declare voteRecord: string | null;
+    @AllowNull(false)
+    @Column(DataType.INTEGER)
+    declare ssID: number;
 
     @AllowNull(true)
     @Default(null)

@@ -17,6 +17,9 @@ export const variables = defineEnvVars({
     DATABASE_SESSIONS_LOCATION: {
         schema: z.string().default(`./storage/sessions.sqlite`),
     },
+    FINALIST_CONFIG_DIRECTORY: {
+        schema: z.string().default(`./storage/finalists`),
+    },
 
     SESSION_COOKIE_NAME: {
         schema: z.string().default(`bns_session`),

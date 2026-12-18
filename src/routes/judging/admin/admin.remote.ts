@@ -3,10 +3,11 @@ import { Op, type InferAttributes, type WhereOptions } from "sequelize";
 import { getJudgeFromEvent } from "../../../lib/server/auth";
 import { Judge, JudgeVote, SortedSubmission } from "../../../lib/server/database";
 import { z } from "zod";
-import { isNameRequiredSortedSubmission, SortedSubmissionsCategory } from "../../../lib/shared/goodies";
+import { iPublicVotingFinalistConfigSchema, iPublicVotingFinalistsConfigSchema, isNameRequiredSortedSubmission, SortedSubmissionsCategory, type IPublicVotingFinalistConfig } from "../../../lib/shared/goodies";
 import { getBeatSaverMaps, getBeatSaverUsers } from "../../api/judging.remote";
 import type { BSMap, BSPlaylist, BSUser } from "../../../lib/shared/beatsaverTypes";
 import { Logger } from "../../../lib/server/logger";
+import { PublicVotingConfig } from "../../../lib/server/publicVotingConfig";
 
 
 // #region User Management
@@ -109,6 +110,7 @@ export const resetVotes = command(z.object({
 
     return { success: true, count: updated[0] };
 });
+// #endregion Vote Management
 
 export const moveSubmission = command(z.object({
     submissionId: z.number(),
@@ -338,4 +340,93 @@ export const getFinalVotes = command(z.object({
     }
 
     return string;
+});
+
+//#region Public Voting Management
+// get the config using the public route
+export const setCategoryConfig = command(z.object({
+    category: z.enum(SortedSubmissionsCategory),
+    categoryConfig: iPublicVotingFinalistsConfigSchema.omit({ finalists: true })
+}), async ({ category, categoryConfig }) => {
+    const { judge } = await getJudgeFromEvent();
+    if (!judge.roles.includes("admin")) {
+        throw new Error("Unauthorized");
+    }
+
+    const config = PublicVotingConfig.getInstance();
+    let currentCategoryConfig = config.getCategory(category);
+    config.setCategory(category, {
+        ...categoryConfig,
+        finalists: currentCategoryConfig?.finalists ?? []
+    });
+    
+    config.saveConfig();
+});
+
+export const addPVFinalist = command(z.object({
+    category: z.enum(SortedSubmissionsCategory),
+    finalist: iPublicVotingFinalistConfigSchema,
+}), async ({ category, finalist }) => {
+    const { judge } = await getJudgeFromEvent();
+    if (!judge.roles.includes("admin")) {
+        throw new Error("Unauthorized");
+    }
+
+    const config = PublicVotingConfig.getInstance();
+    let categoryConfig = config.getCategory(category);
+    if (categoryConfig) {
+        categoryConfig.finalists.push(finalist);
+    } else {
+        categoryConfig = {
+            categoryCode: category,
+            orderNumber: config.finalistConfig.length,
+            verifiedVotingConfig: {
+                isCommunityOnly: false,
+                isRankedVoting: true
+            },
+            finalists: [finalist]
+        };
+    }
+
+    config.setCategory(category, categoryConfig);
+    config.saveConfig();
+});
+
+export const removePVFinalist = command(z.object({
+    category: z.enum(SortedSubmissionsCategory),
+    ssID: z.number()
+}), async ({ category, ssID }) => {
+    const { judge } = await getJudgeFromEvent();
+    if (!judge.roles.includes("admin")) {
+        throw new Error("Unauthorized");
+    }
+
+    const config = PublicVotingConfig.getInstance();
+    let categoryConfig = config.getCategory(category);
+    if (categoryConfig) {
+        categoryConfig.finalists = categoryConfig.finalists.filter(f => f.ssID !== ssID);
+        config.setCategory(category, categoryConfig);
+        config.saveConfig();
+    }
+});
+
+export const updatePVFinalist = command(z.object({
+    category: z.enum(SortedSubmissionsCategory),
+    finalist: iPublicVotingFinalistConfigSchema,
+}), async ({ category, finalist }) => {
+    const { judge } = await getJudgeFromEvent();
+    if (!judge.roles.includes("admin")) {
+        throw new Error("Unauthorized");
+    }
+
+    const config = PublicVotingConfig.getInstance();
+    let categoryConfig = config.getCategory(category);
+    if (categoryConfig) {
+        const index = categoryConfig.finalists.findIndex(f => f.ssID === finalist.ssID);
+        if (index !== -1) {
+            categoryConfig.finalists[index] = finalist;
+            config.setCategory(category, categoryConfig);
+            config.saveConfig();
+        }
+    }
 });

@@ -12,8 +12,9 @@
         "strict": true,
         "moduleResolution": "bundler",
         "experimentalDecorators": true,
-        "emitDecoratorMetadata": true
-    }
+        "emitDecoratorMetadata": true,
+    },
+    "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }]
     // Path aliases are handled by https://svelte.dev/docs/kit/configuration#alias
     // except $lib which is handled by https://svelte.dev/docs/kit/configuration#files
     //
