@@ -305,7 +305,7 @@ export const getFinalVotes = command(z.object({
 
     results.sort((a, b) => b.adjustedScore - a.adjustedScore);
     let string = "| ID | Submission | Votes | Votes w/o Involved | Total Score | Adjusted Score |\n| --- | --- | --- | ---: | ---: | ---: |\n";
-    let bsrCache = new Map<string, string>();
+    let bsrCache = new Map<number, string>();
     switch (category) {
         case SortedSubmissionsCategory.LighterOfTheYear:
         case SortedSubmissionsCategory.MapperOfTheYear:
@@ -313,15 +313,18 @@ export const getFinalVotes = command(z.object({
         case SortedSubmissionsCategory.RookieMapperOfTheYear:
             let userIds = results.map(result => result.submission.name!);
             let users = await getBeatSaverUsers(userIds);
-            for (const user of users) {
-                bsrCache.set(user.id.toString(), `[${user.id}] ${user.name.replaceAll("|", " ")}`);
+            for (const result of results) {
+                let user = users.find(u => u.id.toString() === result.submission.name);
+                if (user) {
+                    bsrCache.set(result.submission.id, `[${user.id}] ${user.name.replaceAll("|", " ")}`);
+                }
             }
             break;
         case SortedSubmissionsCategory.PackOfTheYear:
             break;
         case SortedSubmissionsCategory.OST:
             for (const result of results) {
-                bsrCache.set(result.submission.name!, `[${result.submission.name?.replaceAll(" |", "]")!}`);
+                bsrCache.set(result.submission.id, `[${result.submission.name?.replaceAll(" |", "]")!}`);
             }
             break;
         default:
@@ -330,12 +333,12 @@ export const getFinalVotes = command(z.object({
             for (const result of results) {
                 let map = maps.find(m => m.id === result.submission.bsrId);
                 if (map) {
-                    bsrCache.set(map.id, `[${map.id}] [${result.submission.difficulty}] [Mapped by: ${map.metadata.levelAuthorName}] ${map.name}`.replaceAll("|", " "));
+                    bsrCache.set(result.submission.id, `[${map.id}] [${result.submission.difficulty}] [Mapped by: ${map.metadata.levelAuthorName}] ${map.name}`.replaceAll("|", " "));
                 }
             }
     }
     for (const result of results) {
-        let submissionName = bsrCache.get(result.submission.bsrId ?? result.submission.name!.toString()) ?? `Sorted Submission ${result.submission.id}`;
+        let submissionName = bsrCache.get(result.submission.id) ?? `Sorted Submission ${result.submission.id}`;
         string += `| ${result.submission.id} | ${submissionName} | ${result.totalYes}/${result.voteCount} | ${result.totalYes}/${result.voteCountWithoutInvolved} | ${result.totalScore} | ${result.adjustedScore} |\n`;
     }
 
