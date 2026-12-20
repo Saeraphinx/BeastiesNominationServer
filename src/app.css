@@ -13,11 +13,10 @@
   }
 }
 
-
 @utility flex-row-center {
-  @apply flex flex-row justify-center items-center;
+  @apply flex flex-row items-center justify-center;
 }
 
 @utility flex-col-center {
-  @apply flex flex-col justify-center items-center;
+  @apply flex flex-col items-center justify-center;
 }

@@ -2,7 +2,7 @@
   import type { BSMap } from "../../shared/beatsaverTypes";
 
   let props: {
-    mapper: BSMap[`uploader`]
+    mapper: BSMap[`uploader`];
   } = $props();
 
   let ringClass = $derived.by(() => {
@@ -13,7 +13,7 @@
   });
 </script>
 
-<a href="https://beatsaver.com/profile/{props.mapper.id}" target="_blank" class="flex flex-row justify-center items-center bg-black/75 rounded-full {ringClass}">
-    <img class="h-6 w-6 rounded-full" src={props.mapper.avatar} alt={`Avatar of ${props.mapper.name}`} />
-    <p class="text-sm/snug px-2 text-white">{props.mapper.name}</p>
+<a href="https://beatsaver.com/profile/{props.mapper.id}" target="_blank" class="flex flex-row items-center justify-center rounded-full bg-black/75 {ringClass}">
+  <img class="h-6 w-6 rounded-full" src={props.mapper.avatar} alt={`Avatar of ${props.mapper.name}`} />
+  <p class="px-2 text-sm/snug text-white">{props.mapper.name}</p>
 </a>

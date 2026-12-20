@@ -33,27 +33,26 @@
 </script>
 
 <div class="[&>div]:mb-4">
-  <div class="flex-col-center gap-2 mt-4 bg-black/50 p-4 rounded-2xl">
+  <div class="mt-4 flex-col-center gap-2 rounded-2xl bg-black/50 p-4">
     <p class="text-xl font-bold">Vote Summary</p>
     {#each Object.entries(voteSummary) as [category, summary]}
-      {let percentage = summary.votes / (summary.submissionCount || 1) * 100}
+      {let percentage = (summary.votes / (summary.submissionCount || 1)) * 100}
       <div class="grid grid-cols-[1fr_2fr] gap-4">
         <p>{m[`common.sortedCategories.${category as SortedSubmissionsCategory}.dropdown`]()}</p>
-        <span class="bg-gray-500 w-64 rounded-2xl">
-          <span class="bg-green-500 rounded-2xl text-center" style="width: {percentage}%; display: inline-block;"><p class="px-4">{percentage.toFixed(1)}%</p></span>
+        <span class="w-64 rounded-2xl bg-gray-500">
+          <span class="rounded-2xl bg-green-500 text-center" style="width: {percentage}%; display: inline-block;"><p class="px-4">{percentage.toFixed(1)}%</p></span>
         </span>
       </div>
     {/each}
   </div>
-  <div class="flex-row-center max-w-2xl flex-wrap gap-2 bg-black/50 p-4 rounded-2xl">
-    <p class="text-xl font-bold w-full text-center">Select Category</p>
+  <div class="flex-row-center max-w-2xl flex-wrap gap-2 rounded-2xl bg-black/50 p-4">
+    <p class="w-full text-center text-xl font-bold">Select Category</p>
     {#each Object.keys(categoriesList) as categoryCategory}
-      <span class="w-full mx-8 bg-gray-500/10 h-1"></span>
+      <span class="mx-8 h-1 w-full bg-gray-500/10"></span>
       <p class="w-full text-center text-2xl">{categoryCategory}</p>
       {#each categoriesList[categoryCategory] as subcategory}
         <Button href="/judging/judge/{subcategory}">{m[`common.sortedCategories.${subcategory as SortedSubmissionsCategory}.title`]()}</Button>
       {/each}
     {/each}
   </div>
-  
 </div>

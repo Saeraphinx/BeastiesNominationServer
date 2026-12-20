@@ -1,6 +1,18 @@
 import { Op, type CreationOptional, type InferAttributes, type InferCreationAttributes, type NonAttribute, type WhereOptions } from "sequelize";
 import { AllowNull, Column, CreatedAt, DataType, Default, DeletedAt, Model, PrimaryKey, Table, UpdatedAt } from "sequelize-typescript";
-import { type Characteristic, type Difficulty, SubmissionCategory, type FilterStatus, isNameRequired, validateEnumValue, isDiffCharRequired, NominationStatusResponse, RequestSubmissionStatus, CharacteristicEnum, submissionEndDate } from "../../shared/goodies";
+import {
+    type Characteristic,
+    type Difficulty,
+    SubmissionCategory,
+    type FilterStatus,
+    isNameRequired,
+    validateEnumValue,
+    isDiffCharRequired,
+    NominationStatusResponse,
+    RequestSubmissionStatus,
+    CharacteristicEnum,
+    submissionEndDate,
+} from "../../shared/goodies";
 
 @Table({
     tableName: "submissions",
@@ -118,7 +130,6 @@ export class Submission extends Model<InferAttributes<Submission>, InferCreation
                     return RequestSubmissionStatus.Invalid;
                 }
 
-                
                 // from 313841 (4c9f1) to ??? are eligible, except for RankedMap which has no restrictions
                 if ((bsrIdNoHex <= 313840 || bsrIdNoHex >= 352966) && content.category != SubmissionCategory.RankedMap && !Submission.bypassKeys.includes(bsrIdNoHex)) {
                     return RequestSubmissionStatus.OldKey;
@@ -403,7 +414,7 @@ export class Submission extends Model<InferAttributes<Submission>, InferCreation
             [SubmissionCategory.MapOfTheYear]: {
                 total: await this.getCategoryCounts(SubmissionCategory.MapOfTheYear),
                 distinct: await this.getCategoryCounts(SubmissionCategory.MapOfTheYear, true),
-            }
+            },
         };
 
         // console.log(counts, uniqueCategories);
@@ -415,25 +426,27 @@ export class Submission extends Model<InferAttributes<Submission>, InferCreation
         if (isNameRequired(this.category)) {
             whereOptions = {
                 name: this.name,
-                category: this.category
+                category: this.category,
             };
         } else if (isDiffCharRequired(this.category)) {
             whereOptions = {
                 bsrId: this.bsrId,
                 difficulty: this.difficulty,
                 characteristic: this.characteristic,
-                category: this.category
+                category: this.category,
             };
         } else {
             whereOptions = {
                 bsrId: this.bsrId,
-                category: this.category
+                category: this.category,
             };
         }
 
-        return Submission.findAll({ where: {
-            nominationId: { [Op.ne]: this.nominationId },
-            ...whereOptions
-        } });
+        return Submission.findAll({
+            where: {
+                nominationId: { [Op.ne]: this.nominationId },
+                ...whereOptions,
+            },
+        });
     }
 }

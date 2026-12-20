@@ -74,7 +74,7 @@
   }
   async function fetchVotes() {
     const getV = getVotes({
-        submissionIds: submissions.map((s) => s.id)
+      submissionIds: submissions.map((s) => s.id),
     });
     await getV.refresh();
     votes = await getV;
@@ -86,24 +86,27 @@
 </script>
 
 <div class="flex-col-center gap-4">
-  <div class="flex-col-center rounded-2xl bg-black/50 p-4 gap-1">
+  <div class="flex-col-center gap-1 rounded-2xl bg-black/50 p-4">
     <p>Submissions:</p>
     <div class="flex-row-center gap-2">
-        <Button onclick={async () => await fetchSubmissions()} disabled={isLoading}>{isLoading ? 'Loading...' : 'Fetch Submissions'}</Button>
-        <Button onclick={async () => {
-            const response = await fetch(`/judging/judge/${pageData.category}/playlist?id=${judge.id}`);
-            if (response.ok) {
-              const blob = await response.blob();
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement('a');
-              a.href = url;
-              a.download = `BNS2026-${pageData.category}-playlist.bplist`;
-              a.click();
-              URL.revokeObjectURL(url);
-            } else {
-              console.error('Failed to download playlist');
-            }
-        }} disabled={isLoading}>{isLoading ? 'Loading...' : 'Download Playlist'}</Button>
+      <Button onclick={async () => await fetchSubmissions()} disabled={isLoading}>{isLoading ? "Loading..." : "Fetch Submissions"}</Button>
+      <Button
+        onclick={async () => {
+          const response = await fetch(`/judging/judge/${pageData.category}/playlist?id=${judge.id}`);
+          if (response.ok) {
+            const blob = await response.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `BNS2026-${pageData.category}-playlist.bplist`;
+            a.click();
+            URL.revokeObjectURL(url);
+          } else {
+            console.error("Failed to download playlist");
+          }
+        }}
+        disabled={isLoading}>{isLoading ? "Loading..." : "Download Playlist"}</Button
+      >
     </div>
     {let percentage = (votes.length / (submissions.length || 1)) * 100}
     <span class="w-64 rounded-2xl bg-gray-500">
@@ -114,26 +117,25 @@
       <p>Currently showing {currentlyShowingSubmissions.length}/{submissions.length} submissions</p>
       <Button onclick={() => (currentPage = currentPage + 1)}>Page {currentPage + 1} &gt;</Button>
     </div>
-    
   </div>
-    <div class="flex-row-center flex-wrap gap-2">
-      {#each currentlyShowingSubmissions as submission, index (submission.id)}
-        <JudgeMap
-          sortedSubmission={submission}
-          bsAPI={bsAPIMapData[submission.bsrId!]}
-          bsAPIUser={bsAPIUserData[submission.name!]}
-          bsAPIPlaylist={bsAPIPlaylistData[submission.name!]}
-          vote={votes.find((vote) => vote.submissionId === submission.id)}
-          onVote={(vote) => {
-            const existingIndex = votes.findIndex((v) => v.submissionId === submission.id);
-            if (existingIndex !== -1) {
-              votes[existingIndex] = vote;
-            } else {
-              votes = [...votes, vote];
-            }
-          }}
-          enableButtons={judge.roles.includes("judge")}
-        />
-      {/each}
-    </div>
+  <div class="flex-row-center flex-wrap gap-2">
+    {#each currentlyShowingSubmissions as submission, index (submission.id)}
+      <JudgeMap
+        sortedSubmission={submission}
+        bsAPI={bsAPIMapData[submission.bsrId!]}
+        bsAPIUser={bsAPIUserData[submission.name!]}
+        bsAPIPlaylist={bsAPIPlaylistData[submission.name!]}
+        vote={votes.find((vote) => vote.submissionId === submission.id)}
+        onVote={(vote) => {
+          const existingIndex = votes.findIndex((v) => v.submissionId === submission.id);
+          if (existingIndex !== -1) {
+            votes[existingIndex] = vote;
+          } else {
+            votes = [...votes, vote];
+          }
+        }}
+        enableButtons={judge.roles.includes("judge")}
+      />
+    {/each}
+  </div>
 </div>

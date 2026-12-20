@@ -30,11 +30,11 @@
   let subText = $derived.by(() => {
     let text = `#${props.submission.id}`;
     if (isNameRequired(props.submission.category) && !props.submission.category.includes(`Pack`) && !props.submission.category.includes(`OST`)) {
-        return `${text} | ${props.submission.name ?? "Unnamed Submission"} | ${props.bsAPIUser?.stats?.firstUpload ?? "Unknown Upload Date"}`;
+      return `${text} | ${props.submission.name ?? "Unnamed Submission"} | ${props.bsAPIUser?.stats?.firstUpload ?? "Unknown Upload Date"}`;
     } else if (props.submission.category.includes(`Pack`)) {
-        return `${text} | ${props.submission.name ?? "Unnamed Submission"} | ${props.bsAPIPlaylist?.playlist.createdAt ?? "Unknown Playlist"}`;
+      return `${text} | ${props.submission.name ?? "Unnamed Submission"} | ${props.bsAPIPlaylist?.playlist.createdAt ?? "Unknown Playlist"}`;
     } else if (props.submission.category.includes(`OST`)) {
-        return `${text}`;
+      return `${text}`;
     }
     text += ` | ${props.bsAPI?.id}`;
     if (props.submission.category.startsWith(`Ranked`)) {
@@ -57,20 +57,20 @@
       return {
         name: props.bsAPIUser?.name ?? "Unknown User",
         icon: props.bsAPIUser?.avatar,
-        link: `https://beatsaver.com/profile/${props.bsAPIUser?.id}`
+        link: `https://beatsaver.com/profile/${props.bsAPIUser?.id}`,
       };
     } else if (props.bsAPIPlaylist) {
       return {
         name: props.bsAPIPlaylist?.playlist.name ?? "Unknown Playlist",
         icon: props.bsAPIPlaylist?.playlist.playlistImage512,
-        link: `https://beatsaver.com/playlist/${props.bsAPIPlaylist?.playlist.playlistId}`
+        link: `https://beatsaver.com/playlist/${props.bsAPIPlaylist?.playlist.playlistId}`,
       };
     } else {
-        return {
-          name: props.submission.name ?? "Unnamed Submission",
-          icon: undefined,
-          link: "#"
-        };
+      return {
+        name: props.submission.name ?? "Unnamed Submission",
+        icon: undefined,
+        link: "#",
+      };
     }
   });
 
@@ -88,112 +88,125 @@
 
 <MapBase category={props.submission.category} map={props.bsAPI} custom={customData} characteristic={props.submission.characteristic} difficulty={props.submission.difficulty} {subText} {...divProps}>
   {#if isLoading}
-    <div class="absolute inset-0 w-full h-full bg-black/50">
-      <div class="flex items-center justify-center h-full">
+    <div class="absolute inset-0 h-full w-full bg-black/50">
+      <div class="flex h-full items-center justify-center">
         <span class="text-white">Loading...</span>
       </div>
     </div>
   {/if}
   <p class="w-[50%] text-center text-base/4">
     {m[`common.category.${props.submission.category}.dropdown`]()}
-    <br>
-    <span class="text-white/80 text-xs/tight">
+    <br />
+    <span class="text-xs/tight text-white/80">
       {props.submission.service}:{props.submission.submitterId}
     </span>
   </p>
   <span class="h-8 w-0.5 rounded bg-white/20"></span>
   <div class="flex w-[50%] flex-row justify-center gap-2">
     <Button class="w-20 border-2 border-green-600" disabled={isLoading} onclick={showSortDialog}>Approve</Button>
-    <Button class="w-20 border-2 border-red-600" disabled={isLoading} onclick={async () => {
-      isLoading = true;
-      const result = await rejectSubmission({ submissionId: props.submission.nominationId });
-      if (`error` in result) {
-        toast.error(`Failed to reject submission: ${result.error}`);
-      } else {
-        toast.success(`Submission ${props.submission.nominationId} rejected successfully.`, {
-          description: `${result?.duplicates} duplicate(s) found.`,
-        });
-        props.onReject?.({ submission: result.submission, duplicates: result.duplicates, duplicateIds: result.duplicateIds });
-      }
-      isLoading = false;
-    }}>Reject</Button>
+    <Button
+      class="w-20 border-2 border-red-600"
+      disabled={isLoading}
+      onclick={async () => {
+        isLoading = true;
+        const result = await rejectSubmission({ submissionId: props.submission.nominationId });
+        if (`error` in result) {
+          toast.error(`Failed to reject submission: ${result.error}`);
+        } else {
+          toast.success(`Submission ${props.submission.nominationId} rejected successfully.`, {
+            description: `${result?.duplicates} duplicate(s) found.`,
+          });
+          props.onReject?.({ submission: result.submission, duplicates: result.duplicates, duplicateIds: result.duplicateIds });
+        }
+        isLoading = false;
+      }}>Reject</Button
+    >
   </div>
 </MapBase>
 
 <Dialog bind:showDialog={showSubmissionDialog}>
-    <form
-    onclick={(e) => e.stopPropagation()} role="presentation"
-      class="flex flex-col rounded-lg bg-black/75 backdrop-blur-md p-4 [&>label]:text-lg [&>label]:font-bold"
-      {...approveSubmission.enhance(async (form) => {
-        isLoading = true;
-        if (await approveSubmission.submit()) {
-          if (form.result?.error) {
+  <form
+    onclick={(e) => e.stopPropagation()}
+    role="presentation"
+    class="flex flex-col rounded-lg bg-black/75 p-4 backdrop-blur-md [&>label]:text-lg [&>label]:font-bold"
+    {...approveSubmission.enhance(async (form) => {
+      isLoading = true;
+      if (await approveSubmission.submit()) {
+        if (form.result?.error) {
+          toast.error("Failed to approve submission.", {
+            description: `${form.result.error}`,
+          });
+        } else {
+          if (!form.result || !form.result.submission) {
             toast.error("Failed to approve submission.", {
-              description: `${form.result.error}`,
+              description: `No result returned from the server.`,
             });
-          } else {
-            if (!form.result || !form.result.submission) {
-                toast.error("Failed to approve submission.", {
-                  description: `No result returned from the server.`,
-                });
-            }
-            showSubmissionDialog = false;
-            toast.success("Submission approved.", {
-              description: `${form.result?.duplicates} duplicate(s) found.`,
-            });
-            // @ts-ignore
-            props.onApprove?.(form.result);
           }
-        isLoading = false;
+          showSubmissionDialog = false;
+          toast.success("Submission approved.", {
+            description: `${form.result?.duplicates} duplicate(s) found.`,
+          });
+          // @ts-ignore
+          props.onApprove?.(form.result);
         }
-      })}
-    >
-      <p class="text-lg font-bold">Submission Details for {props.submission.nominationId}</p>
-      <MapBase category={props.submission.category} custom={customData} map={props.bsAPI} characteristic={props.submission.characteristic} difficulty={props.submission.difficulty} {subText} onclick={(e) => {
-            e.stopPropagation()
-            e.preventDefault()
-        }} />
-      <div class="mt-4 grid grid-cols-2 gap-2">
-        <input {...approveSubmission.fields.submissionId.as(`hidden`, props.submission.nominationId)} />
-        <label for="category">Category</label>
-        <select id="category" disabled={isLoading} {...approveSubmission.fields.category.as(`select`, props.submission.category)}>
-          {#each Object.values(SortedSubmissionsCategory) as category}
+        isLoading = false;
+      }
+    })}
+  >
+    <p class="text-lg font-bold">Submission Details for {props.submission.nominationId}</p>
+    <MapBase
+      category={props.submission.category}
+      custom={customData}
+      map={props.bsAPI}
+      characteristic={props.submission.characteristic}
+      difficulty={props.submission.difficulty}
+      {subText}
+      onclick={(e) => {
+        e.stopPropagation();
+        e.preventDefault();
+      }}
+    />
+    <div class="mt-4 grid grid-cols-2 gap-2">
+      <input {...approveSubmission.fields.submissionId.as(`hidden`, props.submission.nominationId)} />
+      <label for="category">Category</label>
+      <select id="category" disabled={isLoading} {...approveSubmission.fields.category.as(`select`, props.submission.category)}>
+        {#each Object.values(SortedSubmissionsCategory) as category}
+          <option value={category}>{category}</option>
+        {/each}
+      </select>
+
+      {let selectedCategory = $derived.by(approveSubmission.fields.category.value)}{#if selectedCategory && selectedCategory.includes(`Ranked`)}
+        <label for="doubleRankedCategory">Second Category</label>
+        <select id="doubleRankedCategory" disabled={isLoading} {...approveSubmission.fields.doubleRankedCategory.as(`select`, ``)}>
+          {#each Object.values(SortedSubmissionsCategory).filter((c) => c.includes(`Ranked`)) as category}
             <option value={category}>{category}</option>
           {/each}
         </select>
+      {/if}
 
-        {let selectedCategory = $derived.by(approveSubmission.fields.category.value)}{#if selectedCategory && selectedCategory.includes(`Ranked`)}
-          <label for="doubleRankedCategory">Second Category</label>
-          <select id="doubleRankedCategory" disabled={isLoading} {...approveSubmission.fields.doubleRankedCategory.as(`select`, ``)}>
-            {#each Object.values(SortedSubmissionsCategory).filter((c) => c.includes(`Ranked`)) as category}
-              <option value={category}>{category}</option>
+      {#if selectedCategory && isNameRequiredSortedSubmission(selectedCategory)}
+        <label for="name">ID</label>
+        <input id="name" type="text" disabled={isLoading} {...approveSubmission.fields.name.as(`text`, props.submission.name ?? "")} />
+      {:else}
+        <label for="bsrId">BSR ID</label>
+        <input id="bsrId" type="text" disabled={isLoading} {...approveSubmission.fields.bsrId.as(`text`, props.submission.bsrId ?? "")} />
+        {#if selectedCategory && isDiffCharRequiredSortedSubmission(selectedCategory)}
+          <label for="difficulty">Difficulty</label>
+          <select id="difficulty" disabled={isLoading} {...approveSubmission.fields.difficulty.as(`select`, props.submission.difficulty ?? "")}>
+            {#each Object.values(DifficultyEnum) as difficulty}
+              <option value={difficulty}>{difficulty}</option>
+            {/each}
+          </select>
+          <label for="characteristic">Characteristic</label>
+          <select id="characteristic" disabled={isLoading} {...approveSubmission.fields.characteristic.as(`select`, props.submission.characteristic ?? "")}>
+            {#each Object.values(CharacteristicEnum) as characteristic}
+              <option value={characteristic}>{characteristic}</option>
             {/each}
           </select>
         {/if}
-
-        {#if selectedCategory && isNameRequiredSortedSubmission(selectedCategory)}
-          <label for="name">ID</label>
-          <input id="name" type="text" disabled={isLoading} {...approveSubmission.fields.name.as(`text`, props.submission.name ?? "")} />
-        {:else}
-          <label for="bsrId">BSR ID</label>
-          <input id="bsrId" type="text" disabled={isLoading} {...approveSubmission.fields.bsrId.as(`text`, props.submission.bsrId ?? "")} />
-          {#if selectedCategory && isDiffCharRequiredSortedSubmission(selectedCategory)}
-            <label for="difficulty">Difficulty</label>
-            <select id="difficulty" disabled={isLoading} {...approveSubmission.fields.difficulty.as(`select`, props.submission.difficulty ?? "")}>
-              {#each Object.values(DifficultyEnum) as difficulty}
-                <option value={difficulty}>{difficulty}</option>
-              {/each}
-            </select>
-            <label for="characteristic">Characteristic</label>
-            <select id="characteristic" disabled={isLoading} {...approveSubmission.fields.characteristic.as(`select`, props.submission.characteristic ?? "")}>
-              {#each Object.values(CharacteristicEnum) as characteristic}
-                <option value={characteristic}>{characteristic}</option>
-              {/each}
-            </select>
-          {/if}
-        {/if}
-        <button type="button" class="rounded-lg border-2 border-gray-600 p-2" disabled={isLoading} onclick={() => (showSubmissionDialog = false)}>Cancel</button>
-        <button type="submit" class="rounded-lg border-2 border-green-600 p-2" disabled={isLoading}>Save</button>
-      </div>
-    </form>
+      {/if}
+      <button type="button" class="rounded-lg border-2 border-gray-600 p-2" disabled={isLoading} onclick={() => (showSubmissionDialog = false)}>Cancel</button>
+      <button type="submit" class="rounded-lg border-2 border-green-600 p-2" disabled={isLoading}>Save</button>
+    </div>
+  </form>
 </Dialog>

@@ -10,7 +10,7 @@ export const init: ServerInit = async () => {
     // Initialize the database
     let db = new DatabaseManager();
     let sessions = new SessionDatabaseManager();
-    
+
     if (!AUTH_BEATLEADER_CLIENT_ID || !AUTH_BEATLEADER_CLIENT_SECRET) {
         console.warn("Beatleader auth not set");
     }
@@ -22,7 +22,6 @@ export const init: ServerInit = async () => {
     if (!AUTH_DISCORD_CLIENT_ID || !AUTH_DISCORD_CLIENT_SECRET) {
         console.warn("Discord auth not set");
     }
-    
 };
 
 const handleParaglide: Handle = ({ event, resolve }) =>
@@ -44,7 +43,7 @@ export const handle: Handle = async (input) => {
         if (user) {
             input.event.locals.user = {
                 id: user.userId,
-                ...user.data
+                ...user.data,
             };
         } else {
             //input.event.cookies.delete(SESSION_COOKIE_NAME, { path: "/" });

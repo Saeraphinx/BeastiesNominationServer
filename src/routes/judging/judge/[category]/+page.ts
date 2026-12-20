@@ -1,6 +1,6 @@
-import { redirect } from '@sveltejs/kit';
-import type { PageLoad } from './$types';
-import { SortedSubmissionsCategory } from '$lib/shared/goodies';
+import { redirect } from "@sveltejs/kit";
+import type { PageLoad } from "./$types";
+import { SortedSubmissionsCategory } from "$lib/shared/goodies";
 
 export const load: PageLoad = async ({ params }) => {
     const category = params.category;
@@ -13,10 +13,10 @@ export const load: PageLoad = async ({ params }) => {
     }
     return {
         pageMetadata: {
-            title: `Judge`
+            title: `Judge`,
         },
         pageData: {
-            category: category as SortedSubmissionsCategory
-        }
+            category: category as SortedSubmissionsCategory,
+        },
     };
 };

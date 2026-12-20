@@ -18,13 +18,13 @@ export const GET: RequestHandler = async ({ request, params, url }) => {
     }
 
     let submissions = await SortedSubmission.findAll({ where: { category: category } });
-    const playlist: { playlistTitle: string, playlistAuthor: string, playlistDescription: string, image: string, syncURL: string, songs: { key: string, hash: string, difficulties?: { characteristic: string, name: string }[] }[] } = {
+    const playlist: { playlistTitle: string; playlistAuthor: string; playlistDescription: string; image: string; syncURL: string; songs: { key: string; hash: string; difficulties?: { characteristic: string; name: string }[] }[] } = {
         playlistTitle: `${m[`common.sortedCategories.${category}.title`](undefined, { locale: "en" })} - 2026 Beasties`,
         playlistAuthor: `BeastiesNominationServer`,
         playlistDescription: `${m[`common.sortedCategories.${category}.description`](undefined, { locale: "en" })}`,
         image: `${PUBLIC_BASE_URL}/beastsaber.jpg`,
         syncURL: `${PUBLIC_BASE_URL}/judging/judge/${category}/playlist?id=${id}`,
-        songs: []
+        songs: [],
     };
 
     for (let submission in submissions) {
@@ -37,7 +37,7 @@ export const GET: RequestHandler = async ({ request, params, url }) => {
                     if (response.status !== 200) {
                         return new Response(JSON.stringify({ message: `Invalid BSR ID` }), { status: 500 });
                     }
-                    let json = await response.json() as any;
+                    let json = (await response.json()) as any;
                     curRes.hash = json.versions[0].hash;
                     curRes.save();
                 });
@@ -52,8 +52,8 @@ export const GET: RequestHandler = async ({ request, params, url }) => {
     }
     Logger.log(`Generated playlist for category ${category} w/ id ${id}`);
     return new Response(JSON.stringify(playlist), { status: 200, headers: { "Content-Type": "application/json" } });
-}
+};
 
-function isEmptyOrSpaces(str:string) {
+function isEmptyOrSpaces(str: string) {
     return str === null || str.match(/^ *$/) !== null;
 }

@@ -1,62 +1,62 @@
 export interface BSUser {
-  id: number
-  name: string
-  description: string
-  hash: string
-  avatar: string
-  stats: UserStats
-  type: string
-  admin: boolean
-  curator: boolean
-  seniorCurator: boolean
-  playlistUrl: string
-  patreon: string
+    id: number;
+    name: string;
+    description: string;
+    hash: string;
+    avatar: string;
+    stats: UserStats;
+    type: string;
+    admin: boolean;
+    curator: boolean;
+    seniorCurator: boolean;
+    playlistUrl: string;
+    patreon: string;
 }
 
 interface UserStats {
-  totalUpvotes: number
-  totalDownvotes: number
-  totalMaps: number
-  avgBpm: number
-  avgScore: number
-  avgDuration: number
-  firstUpload: string
-  lastUpload: string
-  diffStats: DiffStats
-  totalPlaylists: number
+    totalUpvotes: number;
+    totalDownvotes: number;
+    totalMaps: number;
+    avgBpm: number;
+    avgScore: number;
+    avgDuration: number;
+    firstUpload: string;
+    lastUpload: string;
+    diffStats: DiffStats;
+    totalPlaylists: number;
 }
 
 interface DiffStats {
-  total: number
-  easy: number
-  normal: number
-  hard: number
-  expert: number
-  expertPlus: number
+    total: number;
+    easy: number;
+    normal: number;
+    hard: number;
+    expert: number;
+    expertPlus: number;
 }
 
 export interface BSPlaylist {
-  maps: BSMap[]
-  playlist: Playlist
+    maps: BSMap[];
+    playlist: Playlist;
 }
 
 export interface Playlist {
-  config: object
-  createdAt: string
-  curatedAt: string
-  curator: Uploader
-  deletedAt: string
-  description: string
-  downloadURL: string
-  name: string
-  owner: Uploader
-  playlistId: number
-  playlistImage: string
-  playlistImage512: string
-  songsChangedAt: string
-  stats: object
-  type: string
-  updatedAt: string
+    config: object;
+    createdAt: string;
+    curatedAt: string;
+    curator: Uploader;
+    deletedAt: string;
+    description: string;
+    downloadURL: string;
+    name: string;
+    owner: Uploader;
+    playlistId: number;
+    playlistImage: string;
+    playlistImage512: string;
+    songsChangedAt: string;
+    stats: object;
+    type: string;
+    updatedAt: string;
 }
 
 /*
@@ -84,92 +84,92 @@ SOFTWARE.
 */
 
 export interface BSMap {
-    id: string
-    name: string
-    description: string
-    uploader: Uploader
-    metadata: Metadata
-    stats: Stats
-    uploaded: string
-    automapper: boolean
-    ranked: boolean
-    qualified: boolean
-    versions: Version[]
-    createdAt: string
-    updatedAt: string
-    lastPublishedAt: string
-    tags: string[]
-    bookmarked: boolean,
-    collaborators?: Uploader[]
+    id: string;
+    name: string;
+    description: string;
+    uploader: Uploader;
+    metadata: Metadata;
+    stats: Stats;
+    uploaded: string;
+    automapper: boolean;
+    ranked: boolean;
+    qualified: boolean;
+    versions: Version[];
+    createdAt: string;
+    updatedAt: string;
+    lastPublishedAt: string;
+    tags: string[];
+    bookmarked: boolean;
+    collaborators?: Uploader[];
 }
 
 interface Uploader {
-    id: number
-    name: string
-    hash: string
-    avatar: string
-    type: string
-    admin?: boolean,
-    curator?: boolean,
-    seniorCurator?: boolean,
-    curatorTab?: boolean,
-    verifiedMapper?: boolean,
-    playlistUrl: string
+    id: number;
+    name: string;
+    hash: string;
+    avatar: string;
+    type: string;
+    admin?: boolean;
+    curator?: boolean;
+    seniorCurator?: boolean;
+    curatorTab?: boolean;
+    verifiedMapper?: boolean;
+    playlistUrl: string;
 }
 
 interface Metadata {
-    bpm: number
-    duration: number
-    songName: string
-    songSubName: string
-    songAuthorName: string
-    levelAuthorName: string
+    bpm: number;
+    duration: number;
+    songName: string;
+    songSubName: string;
+    songAuthorName: string;
+    levelAuthorName: string;
 }
 
 interface Stats {
-    plays: number
-    downloads: number
-    upvotes: number
-    downvotes: number
-    score: number
+    plays: number;
+    downloads: number;
+    upvotes: number;
+    downvotes: number;
+    score: number;
 }
 
 interface Version {
-    hash: string
-    state: string
-    createdAt: string
-    sageScore: number
-    diffs: Diff[]
-    downloadURL: string
-    coverURL: string
-    previewURL: string
+    hash: string;
+    state: string;
+    createdAt: string;
+    sageScore: number;
+    diffs: Diff[];
+    downloadURL: string;
+    coverURL: string;
+    previewURL: string;
 }
 
 interface Diff {
-    njs?: number
-    offset?: number
-    notes?: number
-    bombs?: number
-    obstacles?: number
-    nps?: number
-    length?: number
-    characteristic: string
-    difficulty: string
-    events?: number
-    chroma?: boolean
-    me?: boolean
-    ne?: boolean
-    cinema?: boolean
-    seconds: number
-    paritySummary: ParitySummary
-    maxScore: number
-    label: string
-    blStars?: number
-    stars?: number
+    njs?: number;
+    offset?: number;
+    notes?: number;
+    bombs?: number;
+    obstacles?: number;
+    nps?: number;
+    length?: number;
+    characteristic: string;
+    difficulty: string;
+    events?: number;
+    chroma?: boolean;
+    me?: boolean;
+    ne?: boolean;
+    cinema?: boolean;
+    seconds: number;
+    paritySummary: ParitySummary;
+    maxScore: number;
+    label: string;
+    blStars?: number;
+    stars?: number;
 }
 
 interface ParitySummary {
-    errors: number
-    warns: number
-    resets: number
+    errors: number;
+    warns: number;
+    resets: number;
 }

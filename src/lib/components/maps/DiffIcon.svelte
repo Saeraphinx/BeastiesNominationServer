@@ -15,15 +15,15 @@
     size: `sm` | `lg`;
     isSelected?: boolean;
     onClick?: () => void;
-    class?: ClassValue
+    class?: ClassValue;
   } = $props();
 
   let sizeClass = $derived.by(() => {
     switch (props.size) {
       case "sm":
-        return {div: "w-6 h-6", img: "w-4 h-4 m-auto"};
+        return { div: "w-6 h-6", img: "w-4 h-4 m-auto" };
       case "lg":
-        return {div: "w-8 h-8", img: "w-6 h-6 m-auto"};
+        return { div: "w-8 h-8", img: "w-6 h-6 m-auto" };
     }
   });
 
@@ -63,15 +63,19 @@
 </script>
 
 {#if props.onClick}
-  <button class="flex {sizeClass.div} rounded-full {props.isSelected ? 'ring-2 ring-offset-2 ring-blue-500' : ''}" style="background-color: #{color};" onclick={(e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    props.onClick?.();
-  }}>
-    <img src="{characteristicIcon}" alt="{props.characteristic}" class="{sizeClass.img}" title="{props.characteristic} {props.difficulty}" />
+  <button
+    class="flex {sizeClass.div} rounded-full {props.isSelected ? 'ring-2 ring-blue-500 ring-offset-2' : ''}"
+    style="background-color: #{color};"
+    onclick={(e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      props.onClick?.();
+    }}
+  >
+    <img src={characteristicIcon} alt={props.characteristic} class={sizeClass.img} title="{props.characteristic} {props.difficulty}" />
   </button>
 {:else}
-  <div class="flex {sizeClass.div} rounded-full {props.isSelected ? 'ring-2 ring-offset-2 ring-blue-500' : ''} {props.class}" style="background-color: #{color};">
-    <img src="{characteristicIcon}" alt="{props.characteristic}" class="{sizeClass.img}" title="{props.characteristic} {props.difficulty}" />
+  <div class="flex {sizeClass.div} rounded-full {props.isSelected ? 'ring-2 ring-blue-500 ring-offset-2' : ''} {props.class}" style="background-color: #{color};">
+    <img src={characteristicIcon} alt={props.characteristic} class={sizeClass.img} title="{props.characteristic} {props.difficulty}" />
   </div>
 {/if}

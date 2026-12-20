@@ -275,10 +275,10 @@ export class SessionHelper {
 
         // It's important to use a cryptographically-secure random source.
         const secretHashBuffer = await crypto.subtle.digest("SHA-256", secret);
-        const secretHash = Buffer.from(secretHashBuffer).toString('base64');
+        const secretHash = Buffer.from(secretHashBuffer).toString("base64");
 
         // Convert the secret to a base64 string for inclusion in the token.
-        let secretBase64 = Buffer.from(secret).toString('base64');
+        let secretBase64 = Buffer.from(secret).toString("base64");
 
         if (!secretBase64 || secretBase64.length === 0) {
             throw new Error("Failed to generate secretBase64");
@@ -322,7 +322,7 @@ export class SessionHelper {
 
         let authSessionSecret: Uint8Array;
         try {
-            authSessionSecret = new Uint8Array(Buffer.from(encodedAuthSessionSecret, 'base64'));
+            authSessionSecret = new Uint8Array(Buffer.from(encodedAuthSessionSecret, "base64"));
         } catch {
             return null;
         }
@@ -339,7 +339,7 @@ export class SessionHelper {
         }
 
         const authSessionSecretHashBuffer = await subtle.digest("SHA-256", Buffer.from(authSessionSecret));
-        const authSessionSecretHash = Buffer.from(authSessionSecretHashBuffer).toString('base64');
+        const authSessionSecretHash = Buffer.from(authSessionSecretHashBuffer).toString("base64");
 
         if (authSessionSecretHash.length !== authSession.secretHash.length) {
             console.debug("Auth session secret hash length mismatch.");
@@ -347,7 +347,7 @@ export class SessionHelper {
         }
 
         // Prevent any possibility of a timing attack by using a constant-time comparison.
-        const secretCorrect = timingSafeEqual(Buffer.from(authSessionSecretHash, 'base64'), Buffer.from(authSession.secretHash, 'base64'));
+        const secretCorrect = timingSafeEqual(Buffer.from(authSessionSecretHash, "base64"), Buffer.from(authSession.secretHash, "base64"));
         if (!secretCorrect) {
             return null;
         }
@@ -456,7 +456,7 @@ export async function checkIfVerifiedMapper(id: string): Promise<boolean> {
     //return true; //debug line
     return await fetch(`https://api.beatsaver.com/users/id/${id}`)
         .then(async (res) => {
-            const userData = await res.json() as any;
+            const userData = (await res.json()) as any;
             if (!userData || !(`verifiedMapper` in userData)) {
                 return false;
             }

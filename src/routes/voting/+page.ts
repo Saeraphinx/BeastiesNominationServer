@@ -1,11 +1,11 @@
-import { redirect } from '@sveltejs/kit';
-import type { PageLoad } from './$types';
-import { getJudge } from '../api/judging.remote';
-import { m } from '../../lib/paraglide/messages';
+import { redirect } from "@sveltejs/kit";
+import type { PageLoad } from "./$types";
+import { getJudge } from "../api/judging.remote";
+import { m } from "../../lib/paraglide/messages";
 
 export const load: PageLoad = async ({ data, parent, fetch, url }) => {
     let parentData = await parent();
-    
+
     if (!parentData.user) {
         throw redirect(307, "/api/auth/discord");
     } else if (parentData.user.service !== `judgeId`) {
@@ -27,7 +27,7 @@ export const load: PageLoad = async ({ data, parent, fetch, url }) => {
         user: parentData.user,
         judge,
         pageMetadata: {
-            title: m[`homepage.title`]()
-        }
+            title: m[`homepage.title`](),
+        },
     };
 };

@@ -57,7 +57,7 @@
         bsAPIUserData = { ...bsAPIUserData, ...Object.fromEntries(users.map((user) => [user.id, user])) };
       });
     }
-     if (playlistIdsToFind.length > 0) {
+    if (playlistIdsToFind.length > 0) {
       getBeatSaverPlaylists(playlistIdsToFind).then((playlists) => {
         bsAPIPlaylistData = { ...bsAPIPlaylistData, ...Object.fromEntries(playlists.map((playlist) => [playlist.playlist.playlistId.toString(), playlist])) };
       });
@@ -99,14 +99,7 @@
   <div class="flex flex-row flex-wrap items-center justify-center gap-4">
     {#each currentlyShowingSubmissions as submission (submission.nominationId)}
       <span out:fade={{ duration: 300 }} animate:flip={{ duration: 300 }}>
-        <SortMap
-          {submission}
-          bsAPI={bsAPIMapData[submission.bsrId!]}
-          bsAPIUser={bsAPIUserData[submission.name!]}
-          bsAPIPlaylist={bsAPIPlaylistData[submission.name!]}
-          onApprove={(res) => fetchSubmissions()}
-          onReject={(res) => fetchSubmissions()}
-        />
+        <SortMap {submission} bsAPI={bsAPIMapData[submission.bsrId!]} bsAPIUser={bsAPIUserData[submission.name!]} bsAPIPlaylist={bsAPIPlaylistData[submission.name!]} onApprove={(res) => fetchSubmissions()} onReject={(res) => fetchSubmissions()} />
       </span>
     {/each}
   </div>

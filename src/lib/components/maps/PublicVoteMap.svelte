@@ -26,17 +26,11 @@
 </script>
 
 <div class="relative flex w-lg flex-col overflow-hidden rounded-2xl bg-black/50 {props.ringClass}" {...divProps}>
-    <img
-      class="h-32 w-32 min-w-32 {props.finalist.cardType === 'user' ? 'rounded-full' : 'rounded-2xl'}"
-      src={`/voting/img/${props.finalist.ssID}.webp`}
-      alt={`Cover of ${props.finalist.name}`}
-    />
-    <div>
-        <p class="text-sm text-gray-400">{props.finalist.artist}</p>
-        <p class="text-lg font-bold">{props.finalist.name}</p>
-        <p class="text-base text-gray-400">{props.finalist.mapper}</p>
-    </div>
-    <div class="bg-black/50 p-4">
-
-    </div>
+  <img class="h-32 w-32 min-w-32 {props.finalist.cardType === 'user' ? 'rounded-full' : 'rounded-2xl'}" src={`/voting/img/${props.finalist.ssID}.webp`} alt={`Cover of ${props.finalist.name}`} />
+  <div>
+    <p class="text-sm text-gray-400">{props.finalist.artist}</p>
+    <p class="text-lg font-bold">{props.finalist.name}</p>
+    <p class="text-base text-gray-400">{props.finalist.mapper}</p>
+  </div>
+  <div class="bg-black/50 p-4"></div>
 </div>

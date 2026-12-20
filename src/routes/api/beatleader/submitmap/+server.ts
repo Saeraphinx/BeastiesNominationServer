@@ -34,7 +34,7 @@ export const POST: RequestHandler = async ({ request }) => {
     );
     const submissionApiKeyBuffer = Buffer.from(
         createHash("sha256")
-            .update(`Bearer ${process.env.API_BEATLEADER_KEY }` || "")
+            .update(`Bearer ${process.env.API_BEATLEADER_KEY}` || "")
             .digest()
     );
 

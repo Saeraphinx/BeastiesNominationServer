@@ -43,7 +43,6 @@
     judgeStats = null;
     showProgressDialogOpen = true;
     judgeStats = await getJudgeStats(selectedId);
-    
   }
 </script>
 
@@ -277,10 +276,10 @@
         <p class="text-gray-300">Get the final vote summary for a category, excluding votes from involved mappers.</p>
       </div>
       <select id="new-category-select" bind:value={finalVotesCategory}>
-          {#each Object.values(SortedSubmissionsCategory) as category}
-            <option value={category}>{m[`common.sortedCategories.${category as SortedSubmissionsCategory}.dropdown`]()}</option>
-          {/each}
-        </select>
+        {#each Object.values(SortedSubmissionsCategory) as category}
+          <option value={category}>{m[`common.sortedCategories.${category as SortedSubmissionsCategory}.dropdown`]()}</option>
+        {/each}
+      </select>
       <Button
         onclick={async () => {
           const result = await getFinalVotes({ category: finalVotesCategory });
@@ -338,21 +337,20 @@
 
 <Dialog bind:showDialog={showProgressDialogOpen}>
   <div class="w-full max-w-xl bg-black/90" role="presentation" onclick={(e) => e.stopPropagation()}>
-    
     <p class="m-2 text-2xl">Judge Stats</p>
     {#if judgeStats}
-    <div class="flex-col-center gap-2 mt-4 bg-black/50 p-4 rounded-2xl">
-      <p class="text-xl font-bold">Vote Summary</p>
-      {#each Object.entries(judgeStats) as [category, summary]}
-        {let percentage = (summary.votes / (summary.submissionCount || 1)) * 100}
-        <div class="grid grid-cols-[1fr_2fr] gap-4">
-          <p>{m[`common.sortedCategories.${category as SortedSubmissionsCategory}.dropdown`]()}</p>
-          <span class="w-64 rounded-2xl bg-gray-500">
-            <span class="rounded-2xl bg-green-500 text-center whitespace-nowrap" style="width: {percentage}%; display: inline-block;"><p class="px-4 ">{percentage.toFixed(1)}% - {summary.votes}/{summary.submissionCount}</p></span>
-          </span>
-        </div>
-      {/each}
-    </div>
+      <div class="mt-4 flex-col-center gap-2 rounded-2xl bg-black/50 p-4">
+        <p class="text-xl font-bold">Vote Summary</p>
+        {#each Object.entries(judgeStats) as [category, summary]}
+          {let percentage = (summary.votes / (summary.submissionCount || 1)) * 100}
+          <div class="grid grid-cols-[1fr_2fr] gap-4">
+            <p>{m[`common.sortedCategories.${category as SortedSubmissionsCategory}.dropdown`]()}</p>
+            <span class="w-64 rounded-2xl bg-gray-500">
+              <span class="rounded-2xl bg-green-500 text-center whitespace-nowrap" style="width: {percentage}%; display: inline-block;"><p class="px-4">{percentage.toFixed(1)}% - {summary.votes}/{summary.submissionCount}</p></span>
+            </span>
+          </div>
+        {/each}
+      </div>
     {:else}
       <p class="m-2">Loading...</p>
     {/if}

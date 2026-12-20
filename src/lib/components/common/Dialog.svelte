@@ -18,10 +18,8 @@
 
 {#if showDialog}
   <div transition:fade={{ duration: 150 }} class="fixed inset-0 z-10 flex-col-center bg-black/30 {className}" role="presentation" onclick={() => (showDialog = false)}>
-    <button class="absolute top-2 right-2 p-2 z-30 bg-black/50 hover:bg-black/70 text-white" onclick={() => (showDialog = false)}>
-        Close
-      </button>
-    <span class="inset-0 flex-col-center w-full h-full z-20" transition:fly={{ y: 200, duration: 300 }}>
+    <button class="absolute top-2 right-2 z-30 bg-black/50 p-2 text-white hover:bg-black/70" onclick={() => (showDialog = false)}> Close </button>
+    <span class="inset-0 z-20 flex-col-center h-full w-full" transition:fly={{ y: 200, duration: 300 }}>
       {@render children()}
     </span>
   </div>

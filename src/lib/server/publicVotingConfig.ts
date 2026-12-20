@@ -14,11 +14,18 @@ export class PublicVotingConfig {
 
         if (!fs.existsSync(FINALIST_CONFIG_DIRECTORY)) {
             fs.mkdirSync(FINALIST_CONFIG_DIRECTORY, { recursive: true });
-            fs.writeFileSync(`${FINALIST_CONFIG_DIRECTORY}/config.json`, JSON.stringify({
-                votingEnabled: false,
-                votingStartDate: new Date(),
-                votingEndDate: new Date()
-            }, null, 4));
+            fs.writeFileSync(
+                `${FINALIST_CONFIG_DIRECTORY}/config.json`,
+                JSON.stringify(
+                    {
+                        votingEnabled: false,
+                        votingStartDate: new Date(),
+                        votingEndDate: new Date(),
+                    },
+                    null,
+                    4
+                )
+            );
             fs.writeFileSync(`${FINALIST_CONFIG_DIRECTORY}/finalists.json`, JSON.stringify([], null, 4));
         }
 
@@ -44,12 +51,12 @@ export class PublicVotingConfig {
     }
 
     public getCategory(categoryCode: string): IPublicVotingFinalistsConfig | undefined {
-        return this.finalistConfig.find(fc => fc.categoryCode === categoryCode);
+        return this.finalistConfig.find((fc) => fc.categoryCode === categoryCode);
     }
 
     public setCategory(categoryCode: string, data: IPublicVotingFinalistsConfig): void {
         let categoryConfig = this.getCategory(categoryCode);
-        let newConfig = this.finalistConfig.filter(fc => fc.categoryCode !== categoryCode);
+        let newConfig = this.finalistConfig.filter((fc) => fc.categoryCode !== categoryCode);
         newConfig.push(data);
         this.finalistConfig = newConfig;
     }

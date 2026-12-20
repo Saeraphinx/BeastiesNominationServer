@@ -1,5 +1,5 @@
-import { redirect } from '@sveltejs/kit';
-import type { PageLoad } from './$types';
+import { redirect } from "@sveltejs/kit";
+import type { PageLoad } from "./$types";
 
 export const load: PageLoad = async ({ data, parent, fetch }) => {
     let parentData = await parent();
@@ -10,13 +10,13 @@ export const load: PageLoad = async ({ data, parent, fetch }) => {
     } else if (parentData.judge.roles && !parentData.judge.roles.includes(`admin`)) {
         throw redirect(307, "/judging");
     }
-    
+
     return {
         fetch: fetch,
         user: parentData.user,
         judge: parentData.judge,
         pageMetadata: {
-            title: `Judge Panel`
-        }
+            title: `Judge Panel`,
+        },
     };
 };

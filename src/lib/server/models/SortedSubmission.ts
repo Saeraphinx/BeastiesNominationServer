@@ -63,7 +63,6 @@ export class SortedSubmission extends Model<InferAttributes<SortedSubmission>, I
         set: function (value: string[]) {
             this.setDataValue(`involvedMappers`, JSON.stringify(value));
         },
-
     })
     declare involvedMappers: CreationOptional<string[]>;
 
