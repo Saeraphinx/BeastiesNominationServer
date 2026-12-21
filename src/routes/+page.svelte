@@ -1,11 +1,11 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { m } from "$lib/paraglide/messages";
+  import { m } from "#lib/paraglide/messages.js";
   import { CharacteristicEnum, DifficultyEnum, SubmissionCategory, submissionEndDate, type Characteristic, type Difficulty } from "../lib/shared/goodies";
   import { getCounts, submitMap } from "./api/submission.remote.js";
-  import loginbl from "$lib/media/loginbl.png";
-  import loginbs from "$lib/media/loginbs.png";
-  import { getMap } from "$lib/shared/getMap";
+  import loginbl from "#lib/media/loginbl.png";
+  import loginbs from "#lib/media/loginbs.png";
+  import { getMap } from "#lib/shared/getMap.ts";
   import DiffIcon from "../lib/components/maps/DiffIcon.svelte";
   import { setLocale } from "../lib/paraglide/runtime.js";
   import pDebounce from "p-debounce";
@@ -297,8 +297,9 @@
             </span>
           {/if}
 
+          <svelte:boundary>
           {#if curCategory?.includes(`Mapper`) || curCategory?.includes(`Lighter`)}
-            {#await mapperData then data}
+            {const data = $derived(await mapperData)}
               {#if data}
                 <div class="flex h-32 min-h-32 flex-row rounded-lg bg-black/40 p-2">
                   <img class="rounded-full" src={data.avatar} alt="avatar of {data.name}" />
@@ -307,11 +308,9 @@
                   </div>
                 </div>
               {/if}
-            {/await}
           {:else}
-            {#await getMapCheck(submitMap.fields.bsrId.value())}
+            {const map = await getMapCheck(submitMap.fields.bsrId.value())}
               <span></span>
-            {:then map}
               {#if map}
                 <div class="flex h-32 min-h-32 flex-row rounded-lg bg-black/40 p-2">
                   <img class="rounded-lg" src={map?.versions[0].coverURL} alt="cover image of {map?.metadata.songName}" />
@@ -335,12 +334,8 @@
                   </div>
                 </div>
               {/if}
-            {:catch error}
-              <div class="flex flex-row bg-black/5 p-2">
-                <p>{error.message}</p>
-              </div>
-            {/await}
           {/if}
+          </svelte:boundary>
           <button class="my-2 rounded-lg bg-green-600 px-4 py-1 font-bold text-white hover:bg-green-700">{m[`homepage.form.submit`]()}</button>
           {#if showMessage}
             <div class="absolute m-[-2%] flex h-[102%] w-[104%] items-center justify-center rounded-md bg-black/75">

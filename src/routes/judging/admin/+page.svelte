@@ -23,7 +23,7 @@
     judges = await users;
   }
 
-  async function editJudgeRoles(judgeId: number, role: "sort" | "judge", addOrRemove: "add" | "remove") {
+  async function editJudgeRoles(judgeId: number, role: "sort" | "judge" | "finalist-admin", addOrRemove: "add" | "remove") {
     await editUserRole({ judgeId, role, addOrRemove });
     await refreshJudges();
     toast.success(`User role "${role}" ${addOrRemove === "add" ? "added" : "removed"} successfully.`);
@@ -80,6 +80,11 @@
                 <Button onclick={async () => await editJudgeRoles(judge.id, "sort", "remove")}>Remove Sort</Button>
               {:else}
                 <Button onclick={async () => await editJudgeRoles(judge.id, "sort", "add")}>Add Sort</Button>
+              {/if}
+              {#if judge.roles.includes("finalist-admin")}
+                <Button onclick={async () => await editJudgeRoles(judge.id, "finalist-admin", "remove")}>Remove Finalist Admin</Button>
+              {:else}
+                <Button onclick={async () => await editJudgeRoles(judge.id, "finalist-admin", "add")}>Add Finalist Admin</Button>
               {/if}
               <Button onclick={() => openCategoriesDialog(judge.id)}>Edit Categories</Button>
               {#if judge.roles.includes("judge")}

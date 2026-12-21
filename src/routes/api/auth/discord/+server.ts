@@ -16,5 +16,5 @@ export const GET: RequestHandler = async ({ url, cookies, getClientAddress }) =>
     }
     state = createRandomString(16);
     SessionHelper.states.push(state + getClientAddress());
-    throw redirect(307, DiscordAuthHelper.getUrl(state));
+    throw redirect(307, DiscordAuthHelper.getUrl(state), { external: true });
 };

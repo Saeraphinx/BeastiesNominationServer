@@ -1,13 +1,13 @@
 <script lang="ts">
-  import type { BSMap } from "$lib/shared/beatsaverTypes";
+  import type { BSMap } from "#lib/shared/beatsaverTypes.ts";
   import type { Snippet } from "svelte";
   import type { Characteristic, Difficulty } from "../../shared/goodies";
   import MapperNameplate from "./MapperNameplate.svelte";
   import DiffIcon from "./DiffIcon.svelte";
-  import cloud from "$lib/media/icons/cloud-download.svg";
-  import info from "$lib/media/icons/info.svg";
-  import download from "$lib/media/icons/download.svg";
-  import squarePlay from "$lib/media/icons/square-play.svg";
+  import cloud from "#lib/media/icons/cloud-download.svg";
+  import info from "#lib/media/icons/info.svg";
+  import download from "#lib/media/icons/download.svg";
+  import squarePlay from "#lib/media/icons/square-play.svg";
   import { fade, fly } from "svelte/transition";
   import type { HTMLAttributes } from "svelte/elements";
   import Dialog from "../common/Dialog.svelte";

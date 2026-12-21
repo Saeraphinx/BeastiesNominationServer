@@ -1,0 +1,242 @@
+import { command, query } from "$app/server";
+import { z } from "zod";
+import { getJudgeFromEvent } from "../../../lib/server/auth";
+import { PublicVotingConfig } from "../../../lib/server/publicVotingConfig";
+import { iPublicVotingFinalistConfigSchema, iPublicVotingFinalistsConfigSchema, SortedSubmissionsCategory, type IPublicVotingFinalistConfig } from "../../../lib/shared/goodies";
+import { PublicVote, SortedSubmission } from "../../../lib/server/database";
+import { getMap, getPlaylist, getUser } from "../../../lib/shared/getMap";
+
+export const getVoteStats = query(async () => {
+        const { judge } = await getJudgeFromEvent();
+        if (!judge.roles.includes("finalist-admin")) {
+            throw new Error("Unauthorized");
+        }
+
+        return {
+            voteCount: await PublicVote.count(),
+            uniqueVoters: await PublicVote.count({
+                col: "userId",
+                distinct: true
+            }),
+            finalistCount: await PublicVote.count({
+                col: "ssID",
+                distinct: true
+            }),
+        }
+    }
+);
+
+export const getFinalistConfigFromSSID = query(
+    z.object({
+        ssID: z.number(),
+    }),
+    async ({ ssID }) => {
+        const { judge } = await getJudgeFromEvent();
+        if (!judge.roles.includes("finalist-admin")) {
+            return { error: "Unauthorized" };
+        }
+
+        let ss = await SortedSubmission.findByPk(ssID);
+        if (!ss) {
+            return { error: "SSID not found" };
+        }
+        switch (ss.category) {
+            case SortedSubmissionsCategory.OST:
+                return {
+                    ssID: ss.id,
+                    bsr: undefined,
+                    cardType: `ost`,
+                    artist: ``,
+                    name: ss.name!,
+                    mapper: ``,
+                    characteristic: undefined,
+                    difficulty: undefined,
+                    preview: undefined,
+                } satisfies IPublicVotingFinalistConfig;
+            case SortedSubmissionsCategory.PackOfTheYear:
+                let playlistData = await getPlaylist(ss.name!);
+                if (!playlistData) {
+                    return { error: "Playlist not found" };
+                }
+                return {
+                    ssID: ss.id,
+                    bsr: undefined,
+                    cardType: `playlist`,
+                    artist: ``,
+                    name: playlistData.playlist.name,
+                    mapper: playlistData.playlist.owner.name,
+                    characteristic: undefined,
+                    difficulty: undefined,
+                    preview: undefined,
+                } satisfies IPublicVotingFinalistConfig;
+            case SortedSubmissionsCategory.MapperOfTheYear:
+            case SortedSubmissionsCategory.LighterOfTheYear:
+            case SortedSubmissionsCategory.RookieMapperOfTheYear:
+            case SortedSubmissionsCategory.RookieLighterOfTheYear:
+                let userData = await getUser(ss.name!);
+                if (!userData) {
+                    return { error: "User not found" };
+                }
+                return {
+                    ssID: ss.id,
+                    bsr: undefined,
+                    cardType: `user`,
+                    artist: ``,
+                    name: userData.name,
+                    mapper: ``,
+                    characteristic: undefined,
+                    difficulty: undefined,
+                    preview: undefined,
+                } satisfies IPublicVotingFinalistConfig;
+            default:
+                let mapData = await getMap(ss.bsrId!);
+                if (!mapData) {
+                    return { error: "Map not found" };
+                }
+                return {
+                    ssID: ss.id,
+                    bsr: undefined,
+                    cardType: `map`,
+                    artist: mapData.metadata.songAuthorName,
+                    name: mapData.metadata.songName,
+                    mapper: mapData.metadata.levelAuthorName,
+                    // @ts-expect-error: not fighting this now
+                    characteristic: ss.characteristic ?? undefined,
+                    // @ts-expect-error: not fighting this now
+                    difficulty: ss.difficulty ?? undefined,
+                    preview: undefined,
+                } satisfies IPublicVotingFinalistConfig;
+        }
+    }
+);
+
+// get the config using the public route
+export const setVotingSettings = command(
+    z.object({
+        votingEnabled: z.boolean(),
+        votingStartDate: z.iso.datetime(),
+        votingEndDate: z.iso.datetime(),
+    }),
+    async ({ votingEnabled, votingStartDate, votingEndDate }) => {
+        const { judge } = await getJudgeFromEvent();
+        if (!judge.roles.includes("finalist-admin")) {
+            throw new Error("Unauthorized");
+        }
+
+        const config = PublicVotingConfig.getInstance();
+        config.config = {
+            votingEnabled,
+            votingStartDate: new Date(votingStartDate),
+            votingEndDate: new Date(votingEndDate),
+        };
+        config.saveConfig();
+        console.log(`Voting settings updated by admin ${judge.id}:`, config.config);
+    }
+);
+
+export const setCategoryConfig = command(
+    z.object({
+        category: z.enum(SortedSubmissionsCategory),
+        categoryConfig: iPublicVotingFinalistsConfigSchema.omit({ finalists: true }),
+    }),
+    async ({ category, categoryConfig }) => {
+        const { judge } = await getJudgeFromEvent();
+        if (!judge.roles.includes("finalist-admin")) {
+            throw new Error("Unauthorized");
+        }
+
+        const config = PublicVotingConfig.getInstance();
+        let currentCategoryConfig = config.getCategory(category);
+        config.setCategory(category, {
+            ...categoryConfig,
+            finalists: currentCategoryConfig?.finalists ?? [],
+        });
+
+        config.saveConfig();
+        console.log(`Category config updated by admin ${judge.id}:`, categoryConfig);
+    }
+);
+
+export const addPVFinalist = command(
+    z.object({
+        category: z.enum(SortedSubmissionsCategory),
+        finalist: iPublicVotingFinalistConfigSchema,
+    }),
+    async ({ category, finalist }) => {
+        const { judge } = await getJudgeFromEvent();
+        if (!judge.roles.includes("finalist-admin")) {
+            throw new Error("Unauthorized");
+        }
+
+        const config = PublicVotingConfig.getInstance();
+        let categoryConfig = config.getCategory(category);
+        if (categoryConfig) {
+            categoryConfig.finalists.push(finalist);
+        } else {
+            categoryConfig = {
+                categoryCode: category,
+                orderNumber: config.finalistConfig.length,
+                verifiedVotingConfig: {
+                    isCommunityOnly: false,
+                    isRankedVoting: true,
+                },
+                finalists: [finalist],
+            };
+        }
+
+        config.setCategory(category, categoryConfig);
+        config.saveConfig();
+        console.log(`Finalist added by admin ${judge.id}:`, finalist);
+    }
+);
+
+export const removePVFinalist = command(
+    z.object({
+        category: z.enum(SortedSubmissionsCategory),
+        ssID: z.number(),
+    }),
+    async ({ category, ssID }) => {
+        const { judge } = await getJudgeFromEvent();
+        if (!judge.roles.includes("finalist-admin")) {
+            throw new Error("Unauthorized");
+        }
+
+        const config = PublicVotingConfig.getInstance();
+        let categoryConfig = config.getCategory(category);
+        if (categoryConfig) {
+            categoryConfig.finalists = categoryConfig.finalists.filter((f) => f.ssID !== ssID);
+            config.setCategory(category, categoryConfig);
+            config.saveConfig();
+            console.log(`Finalist ${ssID} removed by admin ${judge.id}:`, ssID);
+        } else {
+            throw new Error("Category not found");
+        }
+    }
+);
+
+export const updatePVFinalist = command(
+    z.object({
+        category: z.enum(SortedSubmissionsCategory),
+        finalist: iPublicVotingFinalistConfigSchema,
+    }),
+    async ({ category, finalist }) => {
+        const { judge } = await getJudgeFromEvent();
+        if (!judge.roles.includes("finalist-admin")) {
+            throw new Error("Unauthorized");
+        }
+
+        const config = PublicVotingConfig.getInstance();
+        let categoryConfig = config.getCategory(category);
+        if (categoryConfig) {
+            const index = categoryConfig.finalists.findIndex((f) => f.ssID === finalist.ssID);
+            if (index !== -1) {
+                categoryConfig.finalists[index] = finalist;
+                config.setCategory(category, categoryConfig);
+                config.saveConfig();
+                console.log(`Finalist ${finalist.ssID} updated by admin ${judge.id}:`, finalist);
+            }
+        } else {
+            throw new Error("Category not found");
+        }
+    }
+);

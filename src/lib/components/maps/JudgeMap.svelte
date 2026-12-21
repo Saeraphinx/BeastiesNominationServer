@@ -13,7 +13,7 @@
   import Dialog from "../common/Dialog.svelte";
   import { vote } from "../../../routes/api/judging.remote";
   import pDebounce from "p-debounce";
-  import heartRemoveOutline from "$lib/media/icons/heart-x.svg";
+  import heartRemoveOutline from "#lib/media/icons/heart-x.svg";
 
   let props: {
     sortedSubmission: InferAttributes<SortedSubmission>;

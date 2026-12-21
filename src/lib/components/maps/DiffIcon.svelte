@@ -1,12 +1,12 @@
 <script lang="ts">
   import type { Difficulty, Characteristic } from "../../shared/goodies";
-  import Standard from "$lib/media/icons/standard.svg";
-  import OneSaber from "$lib/media/icons/one-saber.svg";
-  import NoArrows from "$lib/media/icons/no-arrows.svg";
-  import Degree360 from "$lib/media/icons/360-degree.svg";
-  import Degree90 from "$lib/media/icons/90-degree.svg";
-  import Lightshow from "$lib/media/icons/lightshow.svg";
-  import Lawless from "$lib/media/icons/lawless.svg";
+  import Standard from "#lib/media/icons/standard.svg";
+  import OneSaber from "#lib/media/icons/one-saber.svg";
+  import NoArrows from "#lib/media/icons/no-arrows.svg";
+  import Degree360 from "#lib/media/icons/360-degree.svg";
+  import Degree90 from "#lib/media/icons/90-degree.svg";
+  import Lightshow from "#lib/media/icons/lightshow.svg";
+  import Lawless from "#lib/media/icons/lawless.svg";
   import type { ClassValue } from "svelte/elements";
 
   let props: {

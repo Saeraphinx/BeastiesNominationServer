@@ -2,7 +2,7 @@ import path from "path";
 import { exit } from "process";
 import { Sequelize } from "sequelize-typescript";
 import * as env from "$app/env/private";
-import { Logger } from "$lib/server/logger";
+import { Logger } from "#lib/server/logger.ts";
 
 import { SortedSubmission } from "./models/SortedSubmission";
 import { Submission } from "./models/Submission";

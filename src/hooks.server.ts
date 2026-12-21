@@ -1,6 +1,6 @@
-import type { Handle, ServerInit } from "@sveltejs/kit";
-import { getTextDirection } from "$lib/paraglide/runtime";
-import { paraglideMiddleware } from "$lib/paraglide/server";
+import type { Handle, ServerInit } from "@sveltejs/kit/hooks";
+import { getTextDirection } from "#lib/paraglide/runtime.js";
+import { paraglideMiddleware } from "#lib/paraglide/server.js";
 import { DatabaseManager } from "./lib/server/database";
 import { AUTH_BEATLEADER_CLIENT_SECRET, SESSION_COOKIE_NAME, AUTH_BEATLEADER_CLIENT_ID, AUTH_BEATSAVER_CLIENT_ID, AUTH_BEATSAVER_CLIENT_SECRET, AUTH_DISCORD_CLIENT_ID, AUTH_DISCORD_CLIENT_SECRET } from "$app/env/private";
 import { SessionDatabaseManager, SessionHelper } from "./lib/server/auth";
@@ -24,18 +24,22 @@ export const init: ServerInit = async () => {
     }
 };
 
-const handleParaglide: Handle = ({ event, resolve }) =>
-    paraglideMiddleware(event.request, ({ request, locale }) => {
-        event.request = request;
+const paraglideHandle: Handle = ({ event, resolve }) =>
+  paraglideMiddleware(event.request, ({ request: localizedRequest, locale }) => {
+    return resolve(
+      { ...event, request: localizedRequest },
+      {
+        transformPageChunk: ({ html }) => {
+          return html.replace('%lang%', locale).replace('%dir%', getTextDirection(locale));
+        }
+      }
+    );
+  });
 
-        return resolve(event, {
-            transformPageChunk: ({ html }) => html.replace("%paraglide.lang%", locale).replace("%paraglide.dir%", getTextDirection(locale)),
-        });
-    });
 
 export const handle: Handle = async (input) => {
     if (input.event.url.pathname.endsWith(".png")) {
-        return handleParaglide(input);
+        return paraglideHandle(input);
     }
     let sessionCookie = input.event.cookies.get(SESSION_COOKIE_NAME);
     if (sessionCookie && !building) {
@@ -49,5 +53,5 @@ export const handle: Handle = async (input) => {
             //input.event.cookies.delete(SESSION_COOKIE_NAME, { path: "/" });
         }
     }
-    return handleParaglide(input);
+    return paraglideHandle(input);
 };

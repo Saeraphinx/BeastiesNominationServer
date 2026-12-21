@@ -1,5 +1,5 @@
 import type { RequestHandler } from "./$types";
-import { SubmissionCategory, submissionEndDate, CharacteristicEnum, DifficultyEnum, RequestSubmissionStatus } from "$lib/shared/goodies";
+import { SubmissionCategory, submissionEndDate, CharacteristicEnum, DifficultyEnum, RequestSubmissionStatus } from "#lib/shared/goodies.ts";
 import { error, json } from "@sveltejs/kit";
 import { z } from "zod";
 import { createHash, timingSafeEqual } from "crypto";
@@ -7,7 +7,7 @@ import { Submission } from "../../../../lib/server/database";
 
 export const POST: RequestHandler = async ({ request }) => {
     if (new Date() > submissionEndDate) {
-        return json({ message: `Submissions are now closed. Thank you for participating!` }, { status: 403 });
+        return Response.json({ message: `Submissions are now closed. Thank you for participating!` }, { status: 403 });
     }
 
     const input = z
@@ -22,7 +22,7 @@ export const POST: RequestHandler = async ({ request }) => {
         .safeParse(await request.json());
 
     if (!input.success) {
-        return json({ message: `Invalid input: ${input.error.message}`, error: input.error }, { status: 400 });
+        return Response.json({ message: `Invalid input: ${input.error.message}`, error: input.error }, { status: 400 });
     }
 
     const apiKey = request.headers.get("Authorization");
@@ -39,33 +39,33 @@ export const POST: RequestHandler = async ({ request }) => {
     );
 
     if (!apiKey || !process.env.API_BEATLEADER_KEY || apiKeyBuffer.length !== submissionApiKeyBuffer.length || !timingSafeEqual(apiKeyBuffer, submissionApiKeyBuffer)) {
-        return json({ message: `Unauthorized` }, { status: 401 });
+        return Response.json({ message: `Unauthorized` }, { status: 401 });
     }
 
     switch (Submission.validateSubmission(input.data)) {
         case RequestSubmissionStatus.Invalid:
-            return json({ message: `One or more fields is invalid` }, { status: 400 });
+            return Response.json({ message: `One or more fields is invalid` }, { status: 400 });
         case RequestSubmissionStatus.InvalidCategory:
-            return json({ message: `Invalid category.` }, { status: 400 });
+            return Response.json({ message: `Invalid category.` }, { status: 400 });
         case RequestSubmissionStatus.RateLimited:
-            return json({ message: `Rate limited.` }, { status: 429 });
+            return Response.json({ message: `Rate limited.` }, { status: 429 });
         case RequestSubmissionStatus.OldKey:
-            return json({ message: `This key is not eligble for submission.` }, { status: 400 });
+            return Response.json({ message: `This key is not eligble for submission.` }, { status: 400 });
     }
 
     const submissionResult = await Submission.sendSubmission(input.data.userId || ``, `beatleader`, input.data);
     switch (submissionResult) {
         case RequestSubmissionStatus.Invalid:
-            return json({ message: `Invalid submission.` }, { status: 400 });
+            return Response.json({ message: `Invalid submission.` }, { status: 400 });
         case RequestSubmissionStatus.InvalidCategory:
-            return json({ message: `Invalid category.` }, { status: 400 });
+            return Response.json({ message: `Invalid category.` }, { status: 400 });
         case RequestSubmissionStatus.AlreadyVoted:
-            return json({ message: `Already voted.` }, { status: 400 });
+            return Response.json({ message: `Already voted.` }, { status: 400 });
         case RequestSubmissionStatus.RateLimited:
-            return json({ message: `Rate limited.` }, { status: 429 });
+            return Response.json({ message: `Rate limited.` }, { status: 429 });
         case RequestSubmissionStatus.OldKey:
-            return json({ message: `This key is not eligible for submission.` }, { status: 400 });
+            return Response.json({ message: `This key is not eligible for submission.` }, { status: 400 });
         case RequestSubmissionStatus.Success:
-            return json({ message: `Submission successful.` }, { status: 200 });
+            return Response.json({ message: `Submission successful.` }, { status: 200 });
     }
 };

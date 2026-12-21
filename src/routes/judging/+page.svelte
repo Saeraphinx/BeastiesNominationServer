@@ -1,3 +1,9 @@
+<script lang="ts">
+    import { getPVConfig } from "../api/pVoting.remote";
+
+    const votingConfig = await getPVConfig();
+</script>
+
 <div class="m-4 flex flex-col items-center justify-center gap-4 text-center">
   <h1 class="rounded-xl bg-black/70 p-4 text-4xl">2026 BeastSaber Mapping Awards</h1>
 
@@ -28,8 +34,8 @@
         </tr>
         <tr>
           <td>Finalist Voting</td>
-          <td>2026-12-31</td>
-          <td>2027-01-15</td>
+          <td>{new Date(votingConfig?.config.votingStartDate).toLocaleDateString()}</td>
+          <td>{new Date(votingConfig?.config.votingEndDate).toLocaleDateString()}</td>
         </tr>
       </tbody>
     </table>

@@ -1,9 +1,8 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { locales, localizeHref } from "$lib/paraglide/runtime";
   import "../app.css";
-  import favicon from "$lib/media/favicon.png";
-  import { m } from "$lib/paraglide/messages";
+  import favicon from "#lib/media/favicon.png";
+  import { m } from "#lib/paraglide/messages.js";
 
   let { children } = $props();
 </script>
@@ -31,7 +30,7 @@
   <meta name="theme-color" content="#972DE2" />
 </svelte:head>
 
-{#if page.url.href.includes(`/judging`)}
+{#if page.url.href.includes(`/judging`) || page.url.href.includes(`/voting/admin`)}
   {@render children()}
 {:else}
   <div class="basebody min-h-screen">

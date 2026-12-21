@@ -40,7 +40,11 @@ export const getPVConfig = query(async () => {
         where: voteFindWhereOptions,
     }).catch(() => []);
 
-    return { config: config.config, finalists: config.finalistConfig, submittedIds, votes };
+    return { config: {
+        votingEnabled: config.config.votingEnabled,
+        votingStartDate: config.config.votingStartDate.toISOString(),
+        votingEndDate: config.config.votingEndDate.toISOString(),
+    }, finalists: config.finalistConfig, submittedIds, votes };
 });
 
 export const vote = command(

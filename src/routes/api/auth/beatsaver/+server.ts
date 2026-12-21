@@ -1,6 +1,6 @@
 import type { RequestHandler } from "./$types";
 import { SESSION_COOKIE_NAME } from "$app/env/private";
-import { BeatSaverAuthHelper, SessionHelper, createRandomString } from "$lib/server/auth";
+import { BeatSaverAuthHelper, SessionHelper, createRandomString } from "#lib/server/auth.ts";
 import { error, redirect } from "@sveltejs/kit";
 
 export const GET: RequestHandler = async ({ url, cookies, getClientAddress }) => {
@@ -16,5 +16,5 @@ export const GET: RequestHandler = async ({ url, cookies, getClientAddress }) =>
     }
     state = createRandomString(16);
     SessionHelper.states.push(state + getClientAddress());
-    throw redirect(307, BeatSaverAuthHelper.getUrl(state));
+    throw redirect(307, BeatSaverAuthHelper.getUrl(state), { external: true });
 };

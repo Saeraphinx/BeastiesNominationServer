@@ -1,36 +1,42 @@
 <script lang="ts">
   import { page } from "$app/state";
-  import { m } from "$lib/paraglide/messages";
-  import aether0 from "$lib/media/backgrounds/aether0.png";
-  import aether1 from "$lib/media/backgrounds/aether1.png";
-  import aether2 from "$lib/media/backgrounds/aether2.png";
-  import aether3 from "$lib/media/backgrounds/aether3.png";
-  import you0 from "$lib/media/backgrounds/you0.png";
-  import you1 from "$lib/media/backgrounds/you1.png";
-  import you2 from "$lib/media/backgrounds/you2.png";
-  import dormant0 from "$lib/media/backgrounds/dormant0.png";
-  import forest0 from "$lib/media/backgrounds/sot0.png";
-  import somewhere0 from "$lib/media/backgrounds/sot1.png";
-  import madelineTheo0 from "$lib/media/backgrounds/madelineandtheo0.png";
+  import { m } from "#lib/paraglide/messages.js";
+  import aether0 from "#lib/media/backgrounds/aether0.png";
+  import aether1 from "#lib/media/backgrounds/aether1.png";
+  import aether2 from "#lib/media/backgrounds/aether2.png";
+  import aether3 from "#lib/media/backgrounds/aether3.png";
+  import you0 from "#lib/media/backgrounds/you0.png";
+  import you1 from "#lib/media/backgrounds/you1.png";
+  import you2 from "#lib/media/backgrounds/you2.png";
+  import dormant0 from "#lib/media/backgrounds/dormant0.png";
+  import forest0 from "#lib/media/backgrounds/sot0.png";
+  import somewhere0 from "#lib/media/backgrounds/sot1.png";
+  import madelineTheo0 from "#lib/media/backgrounds/madelineandtheo0.png";
   import { onMount } from "svelte";
   import { Toaster } from "svelte-sonner";
   import { afterNavigate, beforeNavigate } from "$app/navigation";
-  import { fade } from "svelte/transition";
+  import { getPVConfig } from "../api/pVoting.remote.js";
 
   let { children, data: _internal } = $props();
   const { user, judge, fetch } = $derived(_internal);
 
+  const votingConfig = await getPVConfig();
+  const isAdmin = judge.roles.includes(`admin`);
+  const isFinalistAdmin = judge.roles.includes(`finalist-admin`);
+  
+  const isSort = judge.roles.includes(`sort`);
+  const isJudge = judge.roles.includes(`judge`);
+  const hasPublicVotingStarted = new Date(votingConfig?.config.votingStartDate) <= new Date() && votingConfig?.config.votingEnabled;
+
   let links = [
-    { enabled: true, href: "/", text: m[`judging.navigation.submissionForm`]() },
+    { enabled: !hasPublicVotingStarted, href: "/", text: m[`judging.navigation.submissionForm`]() },
     { enabled: true, href: "/judging", text: m[`judging.navigation.home`]() },
-    // svelte-ignore state_referenced_locally
-    { enabled: judge.roles.includes(`sort`) || judge.roles.includes(`admin`), href: "/judging/sort", text: m[`judging.navigation.sort`]() },
-    // svelte-ignore state_referenced_locally
-    { enabled: judge.roles.includes(`judge`) || judge.roles.includes(`admin`), href: "/judging/judge", text: m[`judging.navigation.judge`]() },
-    { enabled: false, href: "/finalists", text: m[`judging.navigation.finalists`]() },
+    { enabled: isSort || isAdmin, href: "/judging/sort", text: m[`judging.navigation.sort`]() },
+    { enabled: isJudge || isAdmin, href: "/judging/judge", text: m[`judging.navigation.judge`]() },
+    { enabled: hasPublicVotingStarted, href: "/voting", text: m[`judging.navigation.finalists`]() },
+    { enabled: isFinalistAdmin, href: "/voting/admin", text: `Finalist Admin` },
     { enabled: false, href: "/render", text: m[`judging.navigation.renderer`]() },
-    // svelte-ignore state_referenced_locally
-    { enabled: judge.roles.includes(`admin`), href: "/judging/admin", text: m[`judging.navigation.admin`]() },
+    { enabled: isAdmin, href: "/judging/admin", text: m[`judging.navigation.admin`]() },
   ];
 
   let backgrounds = [
@@ -86,10 +92,16 @@
   });
 
   let isNavigating = $state(false);
-  beforeNavigate(() => {
+
+  beforeNavigate(({ shallow, type }) => {
+    if (shallow && type === "goto") return;
+
     isNavigating = true;
   });
-  afterNavigate(() => {
+
+  afterNavigate(({ shallow, type }) => {
+    if (shallow && type === "goto") return;
+
     isNavigating = false;
   });
 </script>
@@ -99,7 +111,7 @@
 
 <div class="basebody">
   {#if isNavigating}
-    <div class="fixed top-0 left-0 z-50 h-1 w-full bg-gradient-to-r from-[#8e28e2] via-[#DC2DE2] to-[#8e28e2] motion-safe:animate-pulse"></div>
+    <div class="fixed top-0 left-0 z-50 h-1 w-full bg-linear-to-r from-[#8e28e2] via-[#DC2DE2] to-[#8e28e2] motion-safe:animate-pulse"></div>
   {/if}
   <nav>
     <ul class="m-2 flex flex-row items-center justify-center gap-2 rounded-md bg-black/70 p-1 px-2 text-white">
@@ -109,9 +121,8 @@
           path[2] == `judge` ? path.pop() : void 0;
           return path?.join(`/`).endsWith(link.href);
         })}
-        {let isEnabled = link.enabled}
         <li class="rounded-md p-2 transition-colors duration-150 hover:bg-white/20">
-          {#if isEnabled}
+          {#if link.enabled}
             <a class={`${isActive ? "text-yellow-500" : "text-white"}`} href={link.href}>{link.text}</a>
           {:else}
             <span class="text-white/50">{link.text}</span>

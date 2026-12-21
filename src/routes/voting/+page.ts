@@ -17,7 +17,7 @@ export const load: PageLoad = async ({ data, parent, fetch, url }) => {
         throw redirect(307, "/");
     }
 
-    const isAdmin = judge.roles.includes("admin");
+    const isAdmin = judge.roles.includes("admin") || judge.roles.includes("finalist-admin");
     if (!isAdmin) {
         throw redirect(307, "/judging");
     }

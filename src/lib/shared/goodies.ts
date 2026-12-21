@@ -203,6 +203,7 @@ export function isDiffCharRequiredSortedSubmission(category: string): boolean {
 // #region voting
 
 export const iPublicVotingConfigSchema = z.object({
+    votingEnabled: z.boolean(),
     votingStartDate: z.date(),
     votingEndDate: z.date(),
 });
@@ -213,13 +214,13 @@ export const iPublicVotingFinalistConfigSchema = z.object({
         .string()
         .min(5)
         .max(5)
-        .regex(/^[1234567890abcdef]+$/),
+        .regex(/^[1234567890abcdef]+$/).optional(),
     name: z.string(),
     artist: z.string().optional(),
     mapper: z.string(),
-    characteristic: z.enum(CharacteristicEnum),
-    difficulty: z.enum(DifficultyEnum),
-    preview: z.string().min(5).max(5).or(z.url()),
+    characteristic: z.enum(CharacteristicEnum).optional(),
+    difficulty: z.enum(DifficultyEnum).optional(),
+    preview: z.string().min(5).max(5).or(z.url()).optional(),
     cardType: z.enum([`user`, `playlist`, `map`, `ost`]),
 });
 

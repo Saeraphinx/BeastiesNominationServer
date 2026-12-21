@@ -1,4 +1,4 @@
-import { BeatLeaderAuthHelper, checkIfVerifiedMapper, DiscordAuthHelper, SessionHelper } from "$lib/server/auth";
+import { BeatLeaderAuthHelper, checkIfVerifiedMapper, DiscordAuthHelper, SessionHelper } from "#lib/server/auth.ts";
 import { error, redirect } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";
 import { Judge } from "../../../../../lib/server/database";

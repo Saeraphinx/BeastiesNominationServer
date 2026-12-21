@@ -1,6 +1,6 @@
 import { redirect } from "@sveltejs/kit";
 import type { PageLoad } from "./$types";
-import { SortedSubmissionsCategory } from "$lib/shared/goodies";
+import { SortedSubmissionsCategory } from "#lib/shared/goodies.ts";
 
 export const load: PageLoad = async ({ params }) => {
     const category = params.category;

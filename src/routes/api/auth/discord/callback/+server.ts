@@ -1,4 +1,4 @@
-import { DiscordAuthHelper, SessionHelper } from "$lib/server/auth";
+import { DiscordAuthHelper, SessionHelper } from "#lib/server/auth.ts";
 import { SESSION_COOKIE_NAME } from "$app/env/private";
 import { error, redirect } from "@sveltejs/kit";
 import type { RequestHandler } from "./$types";

@@ -1,9 +1,9 @@
 import { form, getRequestEvent, query } from "$app/server";
 import { z } from "zod";
-import { SubmissionCategory, CharacteristicEnum, DifficultyEnum, RequestSubmissionStatus } from "$lib/shared/goodies";
-import { SessionHelper } from "$lib/server/auth";
+import { SubmissionCategory, CharacteristicEnum, DifficultyEnum, RequestSubmissionStatus } from "#lib/shared/goodies.ts";
+import { SessionHelper } from "#lib/server/auth.ts";
 import { SESSION_COOKIE_NAME } from "$app/env/private";
-import { Submission } from "$lib/server/database";
+import { Submission } from "#lib/server/database.ts";
 
 export const submitMap = form(
     z.object({

@@ -16,8 +16,8 @@
   },
   "devDependencies": {
     "@inlang/paraglide-js": "^2.18.2",
-    "@sveltejs/adapter-node": "^5.5.4",
-    "@sveltejs/kit": "^2.63.0",
+    "@sveltejs/adapter-node": "^6.0.0",
+    "@sveltejs/kit": "^3.0.0",
     "@sveltejs/ts-content-mapper": "^0.2.1",
     "@sveltejs/vite-plugin-svelte": "^7.1.2",
     "@tailwindcss/typography": "^0.5.20",
@@ -28,11 +28,11 @@
     "prettier": "^3.8.3",
     "prettier-plugin-svelte": "^4.1.0",
     "prettier-plugin-tailwindcss": "^0.8.0",
-    "svelte": "^5.56.1",
-    "svelte-check": "^4.6.0",
+    "svelte": "^5.57.2",
+    "svelte-check": "^4.7.5",
     "tailwindcss": "^4.3.0",
     "typescript": "~6",
-    "vite": "^8.0.16"
+    "vite": "^8.4.0"
   },
   "packageManager": "yarn@4.19.0",
   "dependencies": {
@@ -42,8 +42,13 @@
     "reflect-metadata": "^0.2.2",
     "sequelize": "^6.37.8",
     "sequelize-typescript": "^2.1.6",
+    "sharp": "^0.35.6",
     "sqlite3": "^6.0.1",
     "svelte-sonner": "^1.2.1",
     "zod": "^4.5.4"
+  },
+  "imports": {
+    "#lib": "./src/lib/index.js",
+    "#lib/*": "./src/lib/*"
   }
 }
