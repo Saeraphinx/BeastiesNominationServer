@@ -12,16 +12,16 @@ export const getVoteStats = query(async () => {
             throw new Error("Unauthorized");
         }
 
+        const config = PublicVotingConfig.getInstance();
+        let count = config.finalistConfig.map((f) => f.finalists.length).reduce((a, b) => a + b, 0);
+
         return {
             voteCount: await PublicVote.count(),
             uniqueVoters: await PublicVote.count({
                 col: "userId",
                 distinct: true
             }),
-            finalistCount: await PublicVote.count({
-                col: "ssID",
-                distinct: true
-            }),
+            finalistCount: count,
         }
     }
 );
@@ -95,7 +95,7 @@ export const getFinalistConfigFromSSID = query(
                 }
                 return {
                     ssID: ss.id,
-                    bsr: undefined,
+                    bsr: ss.bsrId!,
                     cardType: `map`,
                     artist: mapData.metadata.songAuthorName,
                     name: mapData.metadata.songName,
@@ -133,6 +133,36 @@ export const setVotingSettings = command(
         console.log(`Voting settings updated by admin ${judge.id}:`, config.config);
     }
 );
+
+export const resetCategories = command(z.object({
+    shouldResetAll: z.boolean()
+}), async ({ shouldResetAll }) => {
+    const { judge } = await getJudgeFromEvent();
+    if (!judge.roles.includes("finalist-admin")) {
+        throw new Error("Unauthorized");
+    }
+
+
+    const config = PublicVotingConfig.getInstance();
+    for (const [i, category] of Object.values(SortedSubmissionsCategory).entries()) {
+        if (config.getCategory(category) && !shouldResetAll) {
+            continue;
+        } else {
+            console.log(`Resetting category ${category} as shouldResetAll is true`);
+        }
+        config.setCategory(category, {
+            categoryCode: category,
+            orderNumber: i,
+            verifiedVotingConfig: {
+                isCommunityOnly: false,
+                isRankedVoting: true,
+            },
+            finalists: [],
+        });
+        console.log(`Category ${category} has been reset`);
+    }
+    config.saveConfig();
+})
 
 export const setCategoryConfig = command(
     z.object({

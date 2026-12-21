@@ -1,7 +1,7 @@
 <script lang="ts">
   import { CharacteristicEnum, DifficultyEnum, SortedSubmissionsCategory, type IPublicVotingFinalistConfig, type IPublicVotingFinalistsConfig } from "../../../lib/shared/goodies";
   import aether0 from "#lib/media/backgrounds/aether0.png";
-  import { addPVFinalist, getFinalistConfigFromSSID, getVoteStats, setCategoryConfig, setVotingSettings, updatePVFinalist } from "./admin.remote";
+  import { addPVFinalist, getFinalistConfigFromSSID, getVoteStats, resetCategories, setCategoryConfig, setVotingSettings, updatePVFinalist } from "./admin.remote";
   import Button from "../../../lib/components/common/Button.svelte";
   import { getPVConfig } from "../../api/pVoting.remote";
   import Dialog from "#lib/components/common/Dialog.svelte";
@@ -67,7 +67,10 @@
         <p class="text-lg font-bold">Unique Voters</p>
         <p class="text-xl">{voteStats.uniqueVoters}</p>
       </div>
-
+      <div class="flex-col-center gap-1 bg-black/30 p-2 rounded-md">
+        <p class="text-lg font-bold">Finalist Count</p>
+        <p class="text-xl">{voteStats.finalistCount}</p>
+      </div>
     </div>
     <div class="flex-row-center gap-2">
       <Button onclick={() => {
@@ -82,10 +85,26 @@
         };
         showEditVotingSettingsModal = true;
       }}>Edit Voting Settings</Button>
+      <Button onclick={async () => {
+        await resetCategories({ shouldResetAll: false });
+        refreshVoteConfig();
+      }}>Add Missing Categories</Button>
+      {let resetClicks = $state(0);}
+      <Button onclick={async () => {
+        resetClicks += 1;
+        if (resetClicks >= 3) {
+          await resetCategories({ shouldResetAll: true });
+          refreshVoteConfig();
+          resetClicks = 0;
+        } else {
+          alert(`Click ${3 - resetClicks} more times to confirm reset`);
+        }
+      }}><span class="text-red-400">Reset All Categories</span></Button>
     </div>
   </div>
   <div class="flex-row-center gap-4 flex-wrap">
-    {#each voteConfig.finalists as category}
+    {let finalistCategoriesSorted = $derived(voteConfig.finalists.toSorted((a, b) => a.orderNumber - b.orderNumber))}
+    {#each finalistCategoriesSorted as category}
       {@render categoryTable(category)}
     {/each}
   </div>
@@ -120,12 +139,13 @@
           preview: undefined,
         };
         showEditFinalistModal = true;
-      }}>Add Finalist</Button>
+      }}>+</Button>
     </div>
     <table class="min-w-full border-collapse">
       <tbody>
+      {#each data.finalists as finalist}
         <tr class="bg-black/30">
-        {#each data.finalists as finalist}
+        
           <td>
             {@render smallMapData(finalist)}
           </td>
@@ -137,8 +157,8 @@
               showEditFinalistModal = true;
             }}>Edit</Button>
           </td>
-        {/each}
         </tr>
+      {/each}
       </tbody>
     </table>
   </div>
@@ -252,7 +272,8 @@
       <div>
         <input type="text" bind:value={finalistEditSelectedFinalist.ssID} />
         <Button type="button" onclick={async () => {
-          let ss = await getFinalistConfigFromSSID({ ssID: Number(finalistEditSelectedFinalist.ssID) });
+          let ssID = String.prototype.trim.call(finalistEditSelectedFinalist.ssID);
+          let ss = await getFinalistConfigFromSSID({ ssID: Number(ssID) });
           if (ss && !ss.error) {
             // @ts-expect-error: checked on the backend
             finalistEditSelectedFinalist = ss;
@@ -261,6 +282,8 @@
           }
         }}>Import</Button>
       </div>
+      <p>BSR</p>
+      <input type="text" bind:value={finalistEditSelectedFinalist.bsr} />
       <p>Artist</p>
       <input type="text" bind:value={finalistEditSelectedFinalist.artist} />
       <p>Name</p>
@@ -289,21 +312,23 @@
     {/if}
     <div class="flex gap-4">
       <Button type="button" onclick={async () => {
+        let finalist = {
+            ...finalistEditSelectedFinalist,
+            bsr: finalistEditSelectedFinalist.bsr == "" ? undefined : finalistEditSelectedFinalist.bsr,
+            // @ts-expect-error: characteristic inputs fuck me over
+            characteristic: finalistEditSelectedFinalist.characteristic == "" ? undefined : finalistEditSelectedFinalist.characteristic,
+            // @ts-expect-error: difficulty inputs fuck me over
+            difficulty: finalistEditSelectedFinalist.difficulty == "" ? undefined : finalistEditSelectedFinalist.difficulty
+        }
         if (finalistEditisNew) {
           await addPVFinalist({
             category: finalistEditSelectedCategory as SortedSubmissionsCategory,
-            finalist: finalistEditSelectedFinalist
+            finalist: finalist
           });
         } else {
           await updatePVFinalist({
             category: finalistEditSelectedCategory as SortedSubmissionsCategory,
-            finalist: {
-              ...finalistEditSelectedFinalist,
-              // @ts-expect-error: characteristic inputs fuck me over
-              characteristic: finalistEditSelectedFinalist.characteristic == "" ? undefined : finalistEditSelectedFinalist.characteristic,
-              // @ts-expect-error: difficulty inputs fuck me over
-              difficulty: finalistEditSelectedFinalist.difficulty == "" ? undefined : finalistEditSelectedFinalist.difficulty
-            }
+            finalist: finalist
           });
         }
         showEditFinalistModal = false;
