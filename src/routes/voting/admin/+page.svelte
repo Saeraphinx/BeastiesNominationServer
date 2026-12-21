@@ -8,10 +8,13 @@
   import { m } from "../../../lib/paraglide/messages";
   import DiffIcon from "#lib/components/maps/DiffIcon.svelte";
 
-  const voteStats = await getVoteStats();
+  let voteStats = $state(await getVoteStats());
   let voteConfig = $state(await getPVConfig());
 
   async function refreshVoteConfig() {
+    let refreshedVoteStats = getVoteStats();
+    await refreshedVoteStats.refresh();
+    voteStats = await refreshedVoteStats;
     let refreshedVoteConfig = getPVConfig();
     await refreshedVoteConfig.refresh();
     voteConfig = await refreshedVoteConfig;
