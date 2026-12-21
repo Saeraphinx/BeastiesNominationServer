@@ -5,12 +5,8 @@
   import MapBase from "./MapBase.svelte";
   import Button from "../common/Button.svelte";
   import type { HTMLAttributes } from "svelte/elements";
-  import { CharacteristicEnum, DifficultyEnum, isDiffCharRequiredSortedSubmission, isNameRequiredSortedSubmission, SortedSubmissionsCategory } from "../../shared/goodies";
-  import { approveSubmission } from "../../../routes/api/sorting.remote";
-  import { fade, fly } from "svelte/transition";
+  import { isNameRequiredSortedSubmission } from "../../shared/goodies";
   import { toast } from "svelte-sonner";
-  import { includes } from "zod";
-  import Dialog from "../common/Dialog.svelte";
   import { vote } from "../../../routes/api/judging.remote";
   import pDebounce from "p-debounce";
   import heartRemoveOutline from "#lib/media/icons/heart-x.svg";
@@ -33,7 +29,7 @@
   let subText = $derived.by(() => {
     let text = `#${props.sortedSubmission.id}`;
     if (isNameRequiredSortedSubmission(props.sortedSubmission.category) && !props.sortedSubmission.category.includes(`Pack`) && !props.sortedSubmission.category.includes(`OST`)) {
-      return `${text} |${props.sortedSubmission.name ?? "Unnamed Submission"} | ${props.bsAPIUser?.stats?.firstUpload ?? "Unknown Upload Date"}`;
+      return `${text} | ${props.sortedSubmission.name ?? "Unnamed Submission"} | ${props.bsAPIUser?.stats?.firstUpload ?? "Unknown Upload Date"}`;
     } else if (props.sortedSubmission.category.includes(`Pack`)) {
       return `${text} |${props.sortedSubmission.name ?? "Unnamed Submission"} | ${props.bsAPIPlaylist?.playlist.createdAt ?? "Unknown Playlist"}`;
     } else if (props.sortedSubmission.category.includes(`OST`)) {
@@ -59,6 +55,7 @@
 
     if (props.bsAPIUser) {
       return {
+        subText: `Submission by ${props.sortedSubmission.submitterIds.map((id) => parseInt(id) == props.bsAPIUser?.id ? `[${id}]` : id).join(", ")}`,
         name: props.bsAPIUser?.name ?? "Unknown User",
         icon: props.bsAPIUser?.avatar,
         link: `https://beatsaver.com/profile/${props.bsAPIUser?.id}`,

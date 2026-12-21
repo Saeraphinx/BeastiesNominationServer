@@ -15,6 +15,7 @@
   let props: {
     map?: BSMap;
     custom?: {
+      subText?: string;
       name?: string;
       icon?: string;
       link?: string;
@@ -82,6 +83,7 @@
         <div class="w-full overflow-hidden overflow-x-hidden text-wrap">
           <p class="text-xs/tight text-gray-300">{props.subText}</p>
           <a class="text-lg/tight font-bold" href={props.custom.link} target="_blank" rel="noopener noreferrer">{props.custom.name}</a>
+          <p class="text-xs/tight text-gray-300">{props.custom.subText}</p>
         </div>
       {:else}
         <div class="w-full overflow-hidden overflow-x-hidden text-wrap">
