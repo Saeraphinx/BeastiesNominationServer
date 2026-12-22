@@ -10,5 +10,5 @@
   "[svelte]": {
     "editor.defaultFormatter": "svelte.svelte-vscode"
   },
-  "js/ts.tsdk.path": "node_modules/typescript"
+  "js/ts.tsdk.path": "node_modules\\@typescript\\native"
 }

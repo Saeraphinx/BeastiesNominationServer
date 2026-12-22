@@ -1,13 +1,11 @@
 import { command, query } from "$app/server";
-import { Op, type InferAttributes, type WhereOptions } from "sequelize";
+import { type InferAttributes, type WhereOptions } from "sequelize";
 import { getJudgeFromEvent } from "../../../lib/server/auth";
 import { Judge, JudgeVote, SortedSubmission } from "../../../lib/server/database";
 import { z } from "zod";
-import { iPublicVotingFinalistConfigSchema, iPublicVotingFinalistsConfigSchema, isNameRequiredSortedSubmission, SortedSubmissionsCategory, type IPublicVotingFinalistConfig } from "../../../lib/shared/goodies";
+import { DifficultyEnum, isNameRequiredSortedSubmission, SortedSubmissionsCategory, CharacteristicEnum } from "../../../lib/shared/goodies";
 import { getBeatSaverMaps, getBeatSaverUsers } from "../../api/judging.remote";
-import type { BSMap, BSPlaylist, BSUser } from "../../../lib/shared/beatsaverTypes";
 import { Logger } from "../../../lib/server/logger";
-import { PublicVotingConfig } from "../../../lib/server/publicVotingConfig";
 
 // #region User Management
 export const getUsers = query(async () => {
@@ -166,6 +164,52 @@ export const deleteSortedSubmission = command(
         return { success: true };
     }
 );
+
+export const getSortedSubmission = command(
+    z.object({
+        submissionId: z.number(),
+    }),
+    async ({ submissionId }) => {
+        const { judge } = await getJudgeFromEvent();
+        if (!judge.roles.includes("admin")) {
+            throw new Error("Unauthorized");
+        }
+
+        const submission = await SortedSubmission.findByPk(submissionId);
+        if (!submission) {
+            throw new Error("Submission not found");
+        }
+
+        return { success: true, submission: submission.toJSON() };
+    }
+);
+
+export const editSortedSubmissionData = command(
+    z.object({
+        submissionId: z.number(),
+        data: z.object({
+            bsrId: z.string().optional(),
+            name: z.string().optional(),
+            difficulty: z.enum(DifficultyEnum).optional(),
+            characteristic: z.enum(CharacteristicEnum).optional(),
+        }),
+    }),
+    async ({ submissionId, data }) => {
+        const { judge } = await getJudgeFromEvent();
+        if (!judge.roles.includes("admin")) {
+            throw new Error("Unauthorized");
+        }
+
+        const submission = await SortedSubmission.findByPk(submissionId);
+        if (!submission) {
+            throw new Error("Submission not found");
+        }
+
+        await submission.update(data);
+        return { success: true, submission: submission.toJSON() };
+    }
+);
+
 
 export const updateNullValues = command(async () => {
     const { judge } = await getJudgeFromEvent();

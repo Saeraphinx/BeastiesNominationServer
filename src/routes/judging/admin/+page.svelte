@@ -2,12 +2,12 @@
   import type { InferAttributes } from "sequelize";
   import { onMount } from "svelte";
   import type { Judge } from "../../../lib/server/database";
-  import { checkDuplicateVotes, deleteSortedSubmission, editUserRole, getFinalVotes, getUsers, moveSubmission, resetVotes, runInvolvedCheck, setUserBSId, setUserCategories, updateNullValues } from "./admin.remote";
+  import { checkDuplicateVotes, deleteSortedSubmission, editSortedSubmissionData, editUserRole, getFinalVotes, getSortedSubmission, getUsers, moveSubmission, resetVotes, runInvolvedCheck, setUserBSId, setUserCategories, updateNullValues } from "./admin.remote";
   import Button from "../../../lib/components/common/Button.svelte";
   import { toast } from "svelte-sonner";
   import { flip } from "svelte/animate";
   import Dialog from "../../../lib/components/common/Dialog.svelte";
-  import { SortedSubmissionsCategory } from "../../../lib/shared/goodies";
+  import { CharacteristicEnum, DifficultyEnum, SortedSubmissionsCategory } from "../../../lib/shared/goodies";
   import { m } from "../../../lib/paraglide/messages";
   import type { ClassValue } from "svelte/elements";
   import { getJudgeStats } from "../../api/judging.remote";
@@ -44,6 +44,20 @@
     showProgressDialogOpen = true;
     judgeStats = await getJudgeStats(selectedId);
   }
+
+  let showEditSortedSubmissionDialog = $state(false);
+  let editSSId: string = $state("");
+  let editSSData: {
+    bsrId: string | undefined;
+    name: string | undefined;
+    difficulty: DifficultyEnum | undefined;
+    characteristic: CharacteristicEnum | undefined;
+  } = $state({
+    bsrId: "",
+    name: "",
+    difficulty: undefined,
+    characteristic: undefined,
+  });
 </script>
 
 <div class="flex-col-center gap-2">
@@ -298,6 +312,30 @@
         }}>Get Final Votes</Button
       >
     </div>
+    <div class={oneShotClass} id="edit-sorted-submission">
+      <div class={oneShotTextClass}>
+        <p class="text-2xl/tight">Edit Sorted Submission</p>
+        <p class="text-gray-300">Edit the details of a sorted submission.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <label for="bs-ids-input">Sorted Submission ID</label>
+        <input id="bs-ids-input" type="text" placeholder="Sorted Submission ID" bind:value={editSSId} />
+      </div>
+      <Button
+        onclick={async () => {
+          getSortedSubmission({ submissionId: parseInt(editSSId) }).then((result) => {
+            if (!result.success) {
+              toast.error("Sorted submission not found.");
+              return;
+            }
+            const ss = result.submission;
+            // @ts-expect-error: TypeScript may complain about optional chaining and nullish coalescing here, but it's safe in this context.
+            editSSData = { bsrId: ss?.bsrId ?? "", name: ss?.name ?? "", difficulty: ss?.difficulty ?? undefined, characteristic: ss?.characteristic ?? undefined };
+            showEditSortedSubmissionDialog = true;
+          });
+        }}>Open Editor</Button
+      >
+    </div>
   </div>
 </div>
 
@@ -361,6 +399,58 @@
     {/if}
     <div class="my-2 flex-row-center gap-4">
       <Button class="bg-white/10" onclick={() => (showProgressDialogOpen = false)}>Close</Button>
+    </div>
+  </div>
+</Dialog>
+
+<Dialog bind:showDialog={showEditSortedSubmissionDialog}>
+  <div class="w-full max-w-xl bg-black/90" role="presentation" onclick={(e) => e.stopPropagation()}>
+    <p class="m-2 text-2xl">Edit Sorted Submission</p>
+    <div class="flex-col-center gap-2 rounded-2xl bg-black/50 p-4 [&>input]:bg-white">
+      <label class="flex flex-col gap-1">
+        BSR ID
+        <input type="text" bind:value={editSSData.bsrId} class="rounded p-1" />
+      </label>
+      <label class="flex flex-col gap-1">
+        Name
+        <input type="text" bind:value={editSSData.name} class="rounded p-1" />
+      </label>
+      <label class="flex flex-col gap-1">
+        Difficulty
+        <select bind:value={editSSData.difficulty} class="rounded p-1">
+          <option value="">Select Difficulty</option>
+          {#each Object.values(DifficultyEnum) as difficulty}
+            <option value={difficulty}>{difficulty}</option>
+          {/each}
+        </select>
+      </label>
+      <label class="flex flex-col gap-1">
+        Characteristic
+        <select bind:value={editSSData.characteristic} class="rounded p-1">
+          <option value="">Select Characteristic</option>
+          {#each Object.values(CharacteristicEnum) as characteristic}
+            <option value={characteristic}>{characteristic}</option>
+          {/each}
+        </select>
+      </label>
+    </div>
+    <div class="my-2 flex-row-center gap-4">
+      <Button class="bg-white/10" onclick={() => (showEditSortedSubmissionDialog = false)}>Close</Button>
+      <Button class="bg-white/10" onclick={async () => {
+        await editSortedSubmissionData({
+            submissionId: parseInt(editSSId),
+            data: {
+                bsrId: editSSData.bsrId == "" ? undefined : editSSData.bsrId,
+                name: editSSData.name == "" ? undefined : editSSData.name,
+                // @ts-expect-error: Allow empty string to be treated as undefined for optional enum fields
+                difficulty: editSSData.difficulty == "" ? undefined : editSSData.difficulty,
+                // @ts-expect-error: Allow empty string to be treated as undefined for optional enum fields
+                characteristic: editSSData.characteristic == "" ? undefined : editSSData.characteristic,
+            },
+        });
+        showEditSortedSubmissionDialog = false;
+        toast.success("Submission updated successfully.");
+      }}>Save</Button>
     </div>
   </div>
 </Dialog>
