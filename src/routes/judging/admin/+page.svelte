@@ -72,6 +72,8 @@
     difficulty: undefined,
     characteristic: undefined,
   });
+
+  let enableDangerZone = $state(false);
 </script>
 
 <div class="flex-col-center gap-2">
@@ -99,7 +101,7 @@
             <td><p class="text-center">{judge.beatSaverIds.join(", ")}</p></td>
             <td><p class="text-center">{judge.permittedCategories.map((category) => m[`common.sortedCategories.${category as SortedSubmissionsCategory}.dropdown`]()).join(", ")}</p></td>
             <td>
-              <div>
+              <div class="flex flex-wrap gap-0.5 py-1">
                 {#if judge.roles.includes("judge")}
                   <Button onclick={async () => await editJudgeRoles(judge.id, "judge", "remove")}>- Judge</Button>
                 {:else}
@@ -133,6 +135,14 @@
       {/if}
     </table>
   </div>
+  <div class="flex-col-center gap-1">
+    {#if enableDangerZone}
+        <iframe width="300" height="225" src="https://www.youtube-nocookie.com/embed/siwpn14IE7E?autoplay=1" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+    {/if}
+    <Button onclick={() => enableDangerZone = !enableDangerZone} class="text-2xl text-red-400">
+      {enableDangerZone ? "Disable" : "Enable"} Danger Zone
+    </Button>
+  </div>
   <div class="grid grid-flow-dense grid-cols-2 flex-wrap gap-2">
     {const oneShotClass: ClassValue = `flex-col-center rounded-2xl bg-black/50 p-4 gap-2 max-w-lg`}
     {const oneShotTextClass: ClassValue = `flex-col-center text-wrap text-center`}
@@ -158,6 +168,7 @@
         </select>
       </div>
       <Button
+        disabled={!enableDangerZone}
         onclick={async () => {
           if (resetVotesCategory) {
             const result = await resetVotes({ category: resetVotesCategory, judgeId: parseInt(resetVotesJudgeId) });
@@ -203,6 +214,7 @@
         <input id="ds-submission-id-input" type="text" placeholder="Submission ID" bind:value={deleteSubmissionId} />
       </div>
       <Button
+        disabled={!enableDangerZone}
         onclick={async () => {
           if (deleteSubmissionId && !isNaN(parseInt(deleteSubmissionId))) {
             const result = await deleteSortedSubmission({ submissionId: parseInt(deleteSubmissionId) });
@@ -232,6 +244,7 @@
         <label for="bs-ids-input">BeatSaver IDs (comma separated)</label>
         <input id="bs-ids-input" type="text" placeholder="BeatSaver IDs" bind:value={bsIds} />
       </div>
+      <div class="flex-row-center gap-2">
       <Button
         onclick={async () => {
           let judge = judges.find((j) => j.id === parseInt(bsIdJudgeId));
@@ -262,6 +275,7 @@
           }
         }}>Set BeatSaver IDs</Button
       >
+      </div>
     </div>
     <div class={oneShotClass} id="update-null-values">
       <div class={oneShotTextClass}>
@@ -281,6 +295,7 @@
         <p class="text-gray-300">Check all submissions for involved mappers and update accordingly. This will not change votes of judges who have already voted.</p>
       </div>
       <Button
+        disabled={!enableDangerZone}
         onclick={async () => {
           const result = await runInvolvedCheck();
           toast.success(`Involved check completed successfully.`);
@@ -298,6 +313,7 @@
         </label>
       </div>
       <Button
+        disabled={!enableDangerZone}
         onclick={async () => {
           const result = await checkDuplicateVotes({ shouldRemove: shouldRemoveDuplicates });
           toast.success(`Found ${result.duplicateCount} duplicate votes.`);
