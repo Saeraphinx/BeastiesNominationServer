@@ -2,7 +2,7 @@ import { command, query } from "$app/server";
 import { z } from "zod";
 import { getJudgeFromEvent } from "../../../lib/server/auth";
 import { PublicVotingConfig } from "../../../lib/server/publicVotingConfig";
-import { iPublicVotingFinalistConfigSchema, iPublicVotingFinalistsConfigSchema, SortedSubmissionsCategory, type IPublicVotingFinalistConfig } from "../../../lib/shared/goodies";
+import { CardType, iPublicVotingFinalistConfigSchema, iPublicVotingFinalistsConfigSchema, SortedSubmissionsCategory, type IPublicVotingFinalistConfig } from "../../../lib/shared/goodies";
 import { PublicVote, SortedSubmission } from "../../../lib/server/database";
 import { getMap, getPlaylist, getUser } from "../../../lib/shared/getMap";
 
@@ -45,7 +45,6 @@ export const getFinalistConfigFromSSID = query(
                 return {
                     ssID: ss.id,
                     bsr: undefined,
-                    cardType: `ost`,
                     artist: ``,
                     name: ss.name!,
                     mapper: ``,
@@ -61,7 +60,6 @@ export const getFinalistConfigFromSSID = query(
                 return {
                     ssID: ss.id,
                     bsr: undefined,
-                    cardType: `playlist`,
                     artist: ``,
                     name: playlistData.playlist.name,
                     mapper: playlistData.playlist.owner.name,
@@ -80,7 +78,6 @@ export const getFinalistConfigFromSSID = query(
                 return {
                     ssID: ss.id,
                     bsr: undefined,
-                    cardType: `user`,
                     artist: ``,
                     name: userData.name,
                     mapper: ``,
@@ -153,6 +150,7 @@ export const resetCategories = command(z.object({
         config.setCategory(category, {
             categoryCode: category,
             orderNumber: i,
+            cardType: CardType.Map,
             verifiedVotingConfig: {
                 isCommunityOnly: false,
                 isRankedVoting: true,
@@ -206,6 +204,7 @@ export const addPVFinalist = command(
             categoryConfig = {
                 categoryCode: category,
                 orderNumber: config.finalistConfig.length,
+                cardType: CardType.Map,
                 verifiedVotingConfig: {
                     isCommunityOnly: false,
                     isRankedVoting: true,

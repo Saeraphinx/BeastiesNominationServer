@@ -201,6 +201,18 @@ export function isDiffCharRequiredSortedSubmission(category: string): boolean {
 }
 
 // #region voting
+export enum CardType {
+    User = `user`,
+    Playlist = `playlist`,
+    Map = `map`,
+    OST = `ost`
+}
+export enum MadeByString {
+    Mapped = `mappedby`,
+    Organized = `organizedby`,
+    Lit = "litby",
+    Made = "madeby"
+}
 
 export const iPublicVotingConfigSchema = z.object({
     votingEnabled: z.boolean(),
@@ -220,17 +232,18 @@ export const iPublicVotingFinalistConfigSchema = z.object({
     mapper: z.string(),
     characteristic: z.enum(CharacteristicEnum).optional(),
     difficulty: z.enum(DifficultyEnum).optional(),
-    preview: z.string().min(5).max(5).or(z.url()).optional(),
-    cardType: z.enum([`user`, `playlist`, `map`, `ost`]),
+    preview: z.string().min(5).max(5).or(z.url()).optional()
 });
 
 export const iPublicVotingFinalistsConfigSchema = z.object({
-    categoryCode: z.string(),
+    categoryCode: z.enum(Object.values(SortedSubmissionsCategory)),
     orderNumber: z.number(),
     verifiedVotingConfig: z.object({
         isCommunityOnly: z.boolean(),
         isRankedVoting: z.boolean(),
     }),
+    madeByString: z.enum(MadeByString).optional(),
+    cardType: z.enum(CardType),
     finalists: z.array(iPublicVotingFinalistConfigSchema),
 });
 export type IPublicVotingConfig = z.infer<typeof iPublicVotingConfigSchema>;

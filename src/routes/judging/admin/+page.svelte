@@ -2,7 +2,21 @@
   import type { InferAttributes } from "sequelize";
   import { onMount } from "svelte";
   import type { Judge } from "../../../lib/server/database";
-  import { checkDuplicateVotes, deleteSortedSubmission, editSortedSubmissionData, editUserRole, getFinalVotes, getSortedSubmission, getUsers, moveSubmission, resetVotes, runInvolvedCheck, setUserBSId, setUserCategories, updateNullValues } from "./admin.remote";
+  import {
+    checkDuplicateVotes,
+    deleteSortedSubmission,
+    editSortedSubmissionData,
+    editUserRole,
+    getFinalVotes,
+    getSortedSubmission,
+    getUsers,
+    moveSubmission,
+    resetVotes,
+    runInvolvedCheck,
+    setUserBSId,
+    setUserCategories,
+    updateNullValues,
+  } from "./admin.remote";
   import Button from "../../../lib/components/common/Button.svelte";
   import { toast } from "svelte-sonner";
   import { flip } from "svelte/animate";
@@ -62,11 +76,11 @@
 
 <div class="flex-col-center gap-2">
   boo
-  <div class="flex-col-center w-full rounded-2xl bg-black/50 px-8 pt-2">
-    <table class="mx-8 prose min-w-full prose-invert">
+  <div class="mx-16 flex-col-center w-full rounded-2xl px-8 pt-2">
+    <table class="min-w-full bg-black/50">
       <thead>
         <tr>
-          <th></th>
+          <th class="w-10"></th>
           <th>ID</th>
           <th>Name</th>
           <th>Roles</th>
@@ -77,33 +91,35 @@
       </thead>
       <tbody>
         {#each judges as judge (judge.id)}
-          <tr>
-            <td class="not-prose"><img src={judge.avatarUrl} class="h-6 w-6 rounded-full" alt="Judge Avatar" /></td>
-            <td>{judge.id}</td>
-            <td>{judge.name}</td>
-            <td>{judge.roles.join(", ")}</td>
-            <td>{judge.beatSaverIds.join(", ")}</td>
-            <td>{judge.permittedCategories.map((category) => m[`common.sortedCategories.${category as SortedSubmissionsCategory}.dropdown`]()).join(", ")}</td>
+          <tr class="odd:bg-black/30">
+            <td class=""><img src={judge.avatarUrl} class="ml-1 h-6 w-6 rounded-full" alt="Judge Avatar" /></td>
+            <td><p>{judge.id}</p></td>
+            <td><p class="text-center">{judge.name}</p></td>
+            <td><p class="text-center">{judge.roles.join(", ")}</p></td>
+            <td><p class="text-center">{judge.beatSaverIds.join(", ")}</p></td>
+            <td><p class="text-center">{judge.permittedCategories.map((category) => m[`common.sortedCategories.${category as SortedSubmissionsCategory}.dropdown`]()).join(", ")}</p></td>
             <td>
-              {#if judge.roles.includes("judge")}
-                <Button onclick={async () => await editJudgeRoles(judge.id, "judge", "remove")}>Remove Judge</Button>
-              {:else}
-                <Button onclick={async () => await editJudgeRoles(judge.id, "judge", "add")}>Add Judge</Button>
-              {/if}
-              {#if judge.roles.includes("sort")}
-                <Button onclick={async () => await editJudgeRoles(judge.id, "sort", "remove")}>Remove Sort</Button>
-              {:else}
-                <Button onclick={async () => await editJudgeRoles(judge.id, "sort", "add")}>Add Sort</Button>
-              {/if}
-              {#if judge.roles.includes("finalist-admin")}
-                <Button onclick={async () => await editJudgeRoles(judge.id, "finalist-admin", "remove")}>Remove Finalist Admin</Button>
-              {:else}
-                <Button onclick={async () => await editJudgeRoles(judge.id, "finalist-admin", "add")}>Add Finalist Admin</Button>
-              {/if}
-              <Button onclick={() => openCategoriesDialog(judge.id)}>Edit Categories</Button>
-              {#if judge.roles.includes("judge")}
-                <Button onclick={() => showProgressDialog(judge.id)}>View Progress</Button>
-              {/if}
+              <div>
+                {#if judge.roles.includes("judge")}
+                  <Button onclick={async () => await editJudgeRoles(judge.id, "judge", "remove")}>- Judge</Button>
+                {:else}
+                  <Button onclick={async () => await editJudgeRoles(judge.id, "judge", "add")}>+ Judge</Button>
+                {/if}
+                {#if judge.roles.includes("sort")}
+                  <Button onclick={async () => await editJudgeRoles(judge.id, "sort", "remove")}>- Sort</Button>
+                {:else}
+                  <Button onclick={async () => await editJudgeRoles(judge.id, "sort", "add")}>+ Sort</Button>
+                {/if}
+                {#if judge.roles.includes("finalist-admin")}
+                  <Button onclick={async () => await editJudgeRoles(judge.id, "finalist-admin", "remove")}>- Finalist Admin</Button>
+                {:else}
+                  <Button onclick={async () => await editJudgeRoles(judge.id, "finalist-admin", "add")}>+ Finalist Admin</Button>
+                {/if}
+                <Button onclick={() => openCategoriesDialog(judge.id)}>Edit Categories</Button>
+                {#if judge.roles.includes("judge")}
+                  <Button onclick={() => showProgressDialog(judge.id)}>View Progress</Button>
+                {/if}
+              </div>
             </td>
           </tr>
         {/each}
@@ -385,7 +401,7 @@
       <div class="mt-4 flex-col-center gap-2 rounded-2xl bg-black/50 p-4">
         <p class="text-xl font-bold">Vote Summary</p>
         {#each Object.entries(judgeStats) as [category, summary]}
-          {let percentage = (summary.votes / (summary.submissionCount || 1)) * 100}
+          {let percentage = $derived((summary.votes / (summary.submissionCount || 1)) * 100)}
           <div class="grid grid-cols-[1fr_2fr] gap-4">
             <p>{m[`common.sortedCategories.${category as SortedSubmissionsCategory}.dropdown`]()}</p>
             <span class="w-64 rounded-2xl bg-gray-500">
@@ -436,21 +452,24 @@
     </div>
     <div class="my-2 flex-row-center gap-4">
       <Button class="bg-white/10" onclick={() => (showEditSortedSubmissionDialog = false)}>Close</Button>
-      <Button class="bg-white/10" onclick={async () => {
-        await editSortedSubmissionData({
+      <Button
+        class="bg-white/10"
+        onclick={async () => {
+          await editSortedSubmissionData({
             submissionId: parseInt(editSSId),
             data: {
-                bsrId: editSSData.bsrId == "" ? undefined : editSSData.bsrId,
-                name: editSSData.name == "" ? undefined : editSSData.name,
-                // @ts-expect-error: Allow empty string to be treated as undefined for optional enum fields
-                difficulty: editSSData.difficulty == "" ? undefined : editSSData.difficulty,
-                // @ts-expect-error: Allow empty string to be treated as undefined for optional enum fields
-                characteristic: editSSData.characteristic == "" ? undefined : editSSData.characteristic,
+              bsrId: editSSData.bsrId == "" ? undefined : editSSData.bsrId,
+              name: editSSData.name == "" ? undefined : editSSData.name,
+              // @ts-expect-error: Allow empty string to be treated as undefined for optional enum fields
+              difficulty: editSSData.difficulty == "" ? undefined : editSSData.difficulty,
+              // @ts-expect-error: Allow empty string to be treated as undefined for optional enum fields
+              characteristic: editSSData.characteristic == "" ? undefined : editSSData.characteristic,
             },
-        });
-        showEditSortedSubmissionDialog = false;
-        toast.success("Submission updated successfully.");
-      }}>Save</Button>
+          });
+          showEditSortedSubmissionDialog = false;
+          toast.success("Submission updated successfully.");
+        }}>Save</Button
+      >
     </div>
   </div>
 </Dialog>

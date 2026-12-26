@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { CharacteristicEnum, DifficultyEnum, SortedSubmissionsCategory, type IPublicVotingFinalistConfig, type IPublicVotingFinalistsConfig } from "../../../lib/shared/goodies";
+  import { CardType, CharacteristicEnum, DifficultyEnum, MadeByString, SortedSubmissionsCategory, type IPublicVotingFinalistConfig, type IPublicVotingFinalistsConfig } from "../../../lib/shared/goodies";
   import aether0 from "#lib/media/backgrounds/aether0.png";
-  import { addPVFinalist, getFinalistConfigFromSSID, getVoteStats, resetCategories, setCategoryConfig, setVotingSettings, updatePVFinalist } from "./admin.remote";
+  import { addPVFinalist, getFinalistConfigFromSSID, getVoteStats, removePVFinalist, resetCategories, setCategoryConfig, setVotingSettings, updatePVFinalist } from "./admin.remote";
   import Button from "../../../lib/components/common/Button.svelte";
   import { getPVConfig } from "../../api/pVoting.remote";
   import Dialog from "#lib/components/common/Dialog.svelte";
@@ -35,7 +35,15 @@
   let showAddEditCategoryModal = $state(false);
   let categoryEditisNew = $state(false);
   let categoryEditSelectedCategory = $state("");
-  let categoryEditSelectedCategoryConfig = $state({ orderNumber: 0, verifiedMappersRankedVote: false, communityOnlyVote: false });
+  let categoryEditSelectedCategoryConfig: {
+    orderNumber: number;
+    verifiedMappersRankedVote: boolean;
+    communityOnlyVote: boolean;
+    madeByString: MadeByString | undefined;
+    cardType: CardType;
+  } = $state({ 
+    orderNumber: 0, verifiedMappersRankedVote: false, communityOnlyVote: false, madeByString: undefined, cardType: CardType.Map
+  });
   let showEditVotingSettingsModal = $state(false);
 
   let showEditFinalistModal = $state(false);
@@ -47,7 +55,6 @@
     mapper: "",
     artist: undefined,
     bsr: "",
-    cardType: `map`,
     characteristic: undefined,
     difficulty: undefined,
     preview: undefined,
@@ -59,6 +66,11 @@
 
 <div class="flex-col-center gap-4 p-8">
   <div class="flex-col-center gap-2 bg-black/70 p-4 rounded-md shadow-xl">
+    <div class="flex-row-center gap-2">
+      <Button href="/voting">Voting</Button>
+      <Button href="/judging">Judging Panel</Button>
+      <Button href="/judging/admin">Admin Panel</Button>
+    </div>
     <h1 class="text-2xl font-bold">Public Voting Admin ({voteConfig.config.votingEnabled ? `Enabled` : `Disabled`})</h1>
     <p class="text-lg">Voting Period: {new Date(voteConfig.config.votingStartDate).toLocaleString()} - {new Date(voteConfig.config.votingEndDate).toLocaleString()}</p>
     <div class="flex-row-center gap-2">
@@ -90,14 +102,14 @@
       }}>Edit Voting Settings</Button>
       <Button onclick={async () => {
         await resetCategories({ shouldResetAll: false });
-        refreshVoteConfig();
+        await refreshVoteConfig();
       }}>Add Missing Categories</Button>
       {let resetClicks = $state(0);}
       <Button onclick={async () => {
         resetClicks += 1;
         if (resetClicks >= 3) {
           await resetCategories({ shouldResetAll: true });
-          refreshVoteConfig();
+          await refreshVoteConfig();
           resetClicks = 0;
         } else {
           alert(`Click ${3 - resetClicks} more times to confirm reset`);
@@ -123,7 +135,9 @@
         categoryEditSelectedCategoryConfig = {
           orderNumber: data.orderNumber,
           verifiedMappersRankedVote: data.verifiedVotingConfig.isRankedVoting,
-          communityOnlyVote: data.verifiedVotingConfig.isCommunityOnly
+          communityOnlyVote: data.verifiedVotingConfig.isCommunityOnly,
+          madeByString: data.madeByString,
+          cardType: data.cardType
         };
         showAddEditCategoryModal = true;
       }}>Edit</Button>
@@ -136,7 +150,6 @@
           mapper: "",
           artist: undefined,
           bsr: "",
-          cardType: `map`,
           characteristic: undefined,
           difficulty: undefined,
           preview: undefined,
@@ -146,11 +159,10 @@
     </div>
     <table class="min-w-full border-collapse">
       <tbody>
-      {#each data.finalists as finalist}
+      {#each data.finalists as finalist (finalist.ssID)}
         <tr class="bg-black/30">
-        
           <td>
-            {@render smallMapData(finalist)}
+            {@render smallMapData(finalist, data.madeByString)}
           </td>
           <td>
             <Button type="button" onclick={() => {
@@ -159,6 +171,13 @@
               finalistEditSelectedFinalist = finalist;
               showEditFinalistModal = true;
             }}>Edit</Button>
+            <Button type="button" onclick={async () => {
+              await removePVFinalist({
+                category: data.categoryCode,
+                ssID: finalist.ssID
+              });
+              await refreshVoteConfig();
+            }}>Del</Button>
           </td>
         </tr>
       {/each}
@@ -167,10 +186,11 @@
   </div>
 {/snippet}
 
-{#snippet smallMapData(data: IPublicVotingFinalistConfig)}
+{#snippet smallMapData(data: IPublicVotingFinalistConfig, madeByStr: MadeByString | undefined)}
   <div class="flex flex-row items-center gap-1 p-1 rounded-md ">
     {#if data.ssID && data.ssID > 0}
       <div class="relative h-16 w-16">
+        <!-- svelte-ignore a11y_missing_attribute -->
         <img class="h-16 w-16 min-w-16 rounded-md" src={`/voting/img/${data.ssID}.webp`}/>
         {#if data.difficulty && data.characteristic}
           <DiffIcon difficulty={data.difficulty} characteristic={data.characteristic} size="sm" class="absolute right-2 bottom-2" />
@@ -180,7 +200,15 @@
     <div class="flex flex-col ml-1">
       <p class="text-xs text-gray-500">{data.ssID} | {data.artist}</p>
       <p class="text-sm">{data.name}</p>
-      <p class="text-xs text-gray-500">Mapped By: {data.mapper}</p>
+      {#if madeByStr === MadeByString.Lit}
+        <p class="text-xs text-gray-500">Lit By: {data.mapper}</p>
+      {:else if madeByStr === MadeByString.Organized}
+        <p class="text-xs text-gray-500">Organized By: {data.mapper}</p>
+      {:else if madeByStr === MadeByString.Made}
+        <p class="text-xs text-gray-500">Made By: {data.mapper}</p>
+      {:else}
+        <p class="text-xs text-gray-500">Mapped By: {data.mapper}</p>
+      {/if}
     </div>
   </div>
 {/snippet}
@@ -240,6 +268,24 @@
         Community Only Vote
       </p>
       <input type="checkbox" name="communityOnlyVote" class="border rounded p-1" bind:checked={categoryEditSelectedCategoryConfig.communityOnlyVote} />
+      <p>
+        Made By String
+      </p>
+      <select name="madeByString" class="border rounded p-1" bind:value={categoryEditSelectedCategoryConfig.madeByString}>
+        <option value={undefined}>Select Made By String</option>
+        {#each Object.values(MadeByString) as mbs}
+          <option value={mbs}>{mbs}</option>
+        {/each}
+      </select>
+      <p>
+        Card Type
+      </p>
+      <select name="cardType" class="border rounded p-1" bind:value={categoryEditSelectedCategoryConfig.cardType}>
+        <option value={undefined}>Select Card Type</option>
+        {#each Object.values(CardType) as ct}
+          <option value={ct}>{ct}</option>
+        {/each}
+      </select>
     </div>
     <div class="flex-row-center gap-2">
       <Button type="submit" onclick={() => {
@@ -252,6 +298,8 @@
           categoryConfig: {
             categoryCode: categoryEditSelectedCategory as SortedSubmissionsCategory,
             orderNumber: categoryEditSelectedCategoryConfig.orderNumber,
+            madeByString: categoryEditSelectedCategoryConfig.madeByString,
+            cardType: categoryEditSelectedCategoryConfig.cardType,
             verifiedVotingConfig: {
               isCommunityOnly: categoryEditSelectedCategoryConfig.communityOnlyVote,
               isRankedVoting: categoryEditSelectedCategoryConfig.verifiedMappersRankedVote
@@ -311,7 +359,7 @@
       <input type="text" bind:value={finalistEditSelectedFinalist.preview} />
     </div>
     {#if !finalistEditisNew}
-      {@render smallMapData(finalistEditSelectedFinalist)}
+      {@render smallMapData(finalistEditSelectedFinalist, undefined)}
     {/if}
     <div class="flex gap-4">
       <Button type="button" onclick={async () => {

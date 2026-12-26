@@ -5,6 +5,12 @@ import { z } from "zod";
 import { SortedSubmissionsCategory } from "../../lib/shared/goodies";
 import { PublicVote, SortedSubmission } from "../../lib/server/database";
 
+export const isVotingOpen = query(async () => {
+    const config = PublicVotingConfig.getInstance();
+    const now = new Date();
+    return config.config.votingEnabled && now >= config.config.votingStartDate;
+});
+
 export const getPVConfig = query(async () => {
     const config = PublicVotingConfig.getInstance();
     const user = getUser();

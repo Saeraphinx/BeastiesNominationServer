@@ -21,14 +21,14 @@
   const { user, judge, fetch } = $derived(_internal);
 
   const votingConfig = await getPVConfig();
-  const isAdmin = judge.roles.includes(`admin`);
-  const isFinalistAdmin = judge.roles.includes(`finalist-admin`);
+  const isAdmin = $derived(judge.roles.includes(`admin`));
+  const isFinalistAdmin = $derived(judge.roles.includes(`finalist-admin`));
   
-  const isSort = judge.roles.includes(`sort`);
-  const isJudge = judge.roles.includes(`judge`);
+  const isSort = $derived(judge.roles.includes(`sort`));
+  const isJudge = $derived(judge.roles.includes(`judge`));
   const hasPublicVotingStarted = new Date(votingConfig?.config.votingStartDate) <= new Date() && votingConfig?.config.votingEnabled;
 
-  let links = [
+  let links = $derived([
     { enabled: !hasPublicVotingStarted, href: "/", text: m[`judging.navigation.submissionForm`]() },
     { enabled: true, href: "/judging", text: m[`judging.navigation.home`]() },
     { enabled: isSort || isAdmin, href: "/judging/sort", text: m[`judging.navigation.sort`]() },
@@ -37,7 +37,7 @@
     { enabled: isFinalistAdmin, href: "/voting/admin", text: `Finalist Admin` },
     { enabled: false, href: "/render", text: m[`judging.navigation.renderer`]() },
     { enabled: isAdmin, href: "/judging/admin", text: m[`judging.navigation.admin`]() },
-  ];
+  ]);
 
   let backgrounds = [
     //{ name: `Aether`, url: aether0, credit: `743⁺Aether*✧ ˳ ⁎ ¹¹¹} ⁺ . ˳ by Swifter` },
