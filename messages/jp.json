@@ -48,6 +48,26 @@
       "admin": "アドミン"
     }
   },
+  "voting": {
+    "title": "ビーストセイバー・マッピング・アワード",
+    "subtitle": "略して The Beasties - マッパーによる、マッパーのための賞",
+    "description1": "応募総数 2,000 件以上。マッパー 300 名＋。カテゴリー 32 個。コミュニティ 1 つ。",
+    "description2Open": "Beat Saber マッピング コミュニティの頂点に投票する時が来ました。１カテゴリーにつきファイナリスト 1 名にしか投票できないため、慎重に選んでください。<br><br>投票は {closeDateStr} に終了します。<a href=\"https://bsaber.com/posts/the-beasties-2025-nominees\">詳細については、BeastSaber の Web サイトをご確認ください。</a>",
+    "description2Closed": "投票は完了いたしまして、2月に公開される受賞式に向けて集計されました。授賞式にも是非ご来場ください！<a href=\"{bSaberUrl}\"> 詳細につきましては、BeastSaberのWebサイトをご確認ください</a>",
+    "mappedBy": "マッパー {usernameStr}",
+    "litBy": "Lit by: {usernameStr}",
+    "madeBy": "Made by: {usernameStr}",
+    "organizedBy": "Organized by: {usernameStr}",
+    "openInNewTab": "新しいタブで開く",
+    "openOnBeatSaver": "BeatSaverページを新しいタブで開く",
+    "oneClickInstall": "ワンクリックインストール",
+    "preview": "Preview",
+    "removeVote": "投票を削除",
+    "vote1st": "1位として投票",
+    "vote2nd": "2位として投票",
+    "vote3rd": "3位として投票"
+  },
+    
   "common": {
     "login": "ログイン",
     "logout": "ログアウト",
