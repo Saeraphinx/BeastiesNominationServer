@@ -200,14 +200,16 @@
     <div class="flex flex-col ml-1">
       <p class="text-xs text-gray-500">{data.ssID} | {data.artist}</p>
       <p class="text-sm">{data.name}</p>
-      {#if madeByStr === MadeByString.Lit}
+      {#if madeByStr === MadeByString.Mapped}
+        <p class="text-xs text-gray-500">Mapped By: {data.mapper}</p>
+      {:else if madeByStr === MadeByString.Lit}
         <p class="text-xs text-gray-500">Lit By: {data.mapper}</p>
       {:else if madeByStr === MadeByString.Organized}
         <p class="text-xs text-gray-500">Organized By: {data.mapper}</p>
       {:else if madeByStr === MadeByString.Made}
         <p class="text-xs text-gray-500">Made By: {data.mapper}</p>
       {:else}
-        <p class="text-xs text-gray-500">Mapped By: {data.mapper}</p>
+        <p class="text-xs text-gray-500">{data.mapper}</p>
       {/if}
     </div>
   </div>
