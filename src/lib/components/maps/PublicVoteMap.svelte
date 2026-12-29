@@ -55,7 +55,6 @@
      role="presentation"
      onclick={(e) => {
         e.stopPropagation();
-        e.preventDefault();
     }}>
         {@render props.extraButtons()}
     </div>
@@ -64,7 +63,6 @@
      role="presentation"
      onclick={(e) => {
         e.stopPropagation();
-        e.preventDefault();
     }}>
     <a href={`https://beatsaver.com/maps/${props.finalist.bsr}`} target="_blank" rel="noopener noreferrer">
       <img class="h-6 w-6" src={openInNewTab} alt={m[`voting.openInNewTab`]()} />
