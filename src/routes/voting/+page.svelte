@@ -5,6 +5,10 @@
   import { setLocale } from "../../lib/paraglide/runtime";
   import { getPVConfig } from "../api/pVoting.remote";
   import PublicVoteMap from "../../lib/components/maps/PublicVoteMap.svelte";
+  import award1 from "#lib/media/icons/1-award.svg";
+  import award2 from "#lib/media/icons/2-award.svg";
+  import award3 from "#lib/media/icons/3-award.svg";
+  import heartx from "#lib/media/icons/heart-x.svg";
 
   const { data: _internal } = $props();
   const { user } = $derived(_internal);
@@ -75,7 +79,29 @@
             <p class="text-center text-lg/snug italic text-white/50">{m[`voting.noFinalists`]()}</p>
           {:else}
             {#each category.finalists as finalist}
-              <PublicVoteMap {finalist} categoryConfig={category} />
+              {let isVoted = $derived(voteConfig.votes?.some(vote => vote.ssID === finalist.ssID))}
+              <PublicVoteMap {finalist} categoryConfig={category}>
+                {#snippet baseButtons()}
+                    {#if isVoted}
+                      <button>
+                        <img class="h-6 w-6" src={heartx} alt={`Remove Vote`} />
+                      </button>
+                    {/if}
+                {/snippet}
+                {#snippet extraButtons()}
+                    {#if category.verifiedVotingConfig.isRankedVoting}
+                      <button>
+                        <img class="h-6 w-6" src={award1} alt={m[`voting.vote1st`]()} />
+                      </button>
+                      <button>
+                        <img class="h-6 w-6" src={award2} alt={m[`voting.vote2nd`]()} />
+                      </button>
+                      <button>
+                        <img class="h-6 w-6" src={award3} alt={m[`voting.vote3rd`]()} />
+                      </button>
+                    {/if}
+                {/snippet}
+              </PublicVoteMap>
             {/each}
           {/if}
         </div>

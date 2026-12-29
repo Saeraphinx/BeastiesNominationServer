@@ -30,7 +30,7 @@ const paraglideHandle: Handle = ({ event, resolve }) =>
       { ...event, request: localizedRequest },
       {
         transformPageChunk: ({ html }) => {
-          return html.replace('%lang%', locale).replace('%dir%', getTextDirection(locale));
+          return html.replace('%paraglide.lang%', locale).replace('%paraglide.dir%', getTextDirection(locale));
         }
       }
     );
