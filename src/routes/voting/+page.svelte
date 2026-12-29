@@ -70,7 +70,7 @@
   </div>
   <div class="flex-col-center gap-4">
     {let sortedCategories = $derived(voteConfig.finalists.toSorted((a, b) => a.orderNumber - b.orderNumber))}
-    {#each sortedCategories as category}
+    {#each sortedCategories as category (category.categoryCode)}
       <div class="flex-col-center w-[90%] max-w-6xl bg-black/70 rounded-lg p-4">
         <h3 class="text-3xl font-bold text-wrap text-center">{m[`common.sortedCategories.${category.categoryCode}.title`]()}</h3>
         <p class="text-base text-wrap text-center">{m[`common.sortedCategories.${category.categoryCode}.description`]()}</p>
@@ -78,7 +78,7 @@
           {#if category.finalists.length === 0}
             <p class="text-center text-lg/snug italic text-white/50">{m[`voting.noFinalists`]()}</p>
           {:else}
-            {#each category.finalists as finalist}
+            {#each category.finalists as finalist (finalist.ssID)}
               {let isVoted = $derived(voteConfig.votes?.some(vote => vote.ssID === finalist.ssID))}
               <PublicVoteMap {finalist} categoryConfig={category}>
                 {#snippet baseButtons()}
