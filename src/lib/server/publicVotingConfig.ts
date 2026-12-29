@@ -39,7 +39,18 @@ export class PublicVotingConfig {
         this.config = JSON.parse(fs.readFileSync(`${FINALIST_CONFIG_DIRECTORY}/config.json`, "utf-8"));
         this.config.votingStartDate = new Date(this.config.votingStartDate); // these get stringified when saved to JSON
         this.config.votingEndDate = new Date(this.config.votingEndDate); // these get stringified when saved to JSON
-        this.finalistConfig = JSON.parse(fs.readFileSync(`${FINALIST_CONFIG_DIRECTORY}/finalists.json`, "utf-8"));
+        let _finalistConfig = JSON.parse(fs.readFileSync(`${FINALIST_CONFIG_DIRECTORY}/finalists.json`, "utf-8"));
+        let categories = [];
+        for (const category of _finalistConfig) {
+            if (`verifiedVotingConfig` in category) {
+                if (category.verifiedVotingConfig?.isRankedVoting === true) {
+                    category.isRankedVoting = true;
+                }
+            }
+            categories.push(category);
+        }
+        this.finalistConfig = categories;
+
     }
 
     public static getInstance(): PublicVotingConfig {

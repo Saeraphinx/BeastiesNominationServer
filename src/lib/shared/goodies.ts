@@ -238,10 +238,7 @@ export const iPublicVotingFinalistConfigSchema = z.object({
 export const iPublicVotingFinalistsConfigSchema = z.object({
     categoryCode: z.enum(Object.values(SortedSubmissionsCategory)),
     orderNumber: z.number(),
-    verifiedVotingConfig: z.object({
-        isCommunityOnly: z.boolean(),
-        isRankedVoting: z.boolean(),
-    }),
+    isRankedVoting: z.boolean(),
     madeByString: z.enum(MadeByString).optional(),
     cardType: z.enum(CardType),
     finalists: z.array(iPublicVotingFinalistConfigSchema),

@@ -7,6 +7,10 @@
   import Dialog from "#lib/components/common/Dialog.svelte";
   import { m } from "../../../lib/paraglide/messages";
   import DiffIcon from "#lib/components/maps/DiffIcon.svelte";
+  import award1 from "#lib/media/icons/1-award.svg";
+  import award2 from "#lib/media/icons/2-award.svg";
+  import award3 from "#lib/media/icons/3-award.svg";
+  import awardc from "#lib/media/icons/community-award.svg";
 
   let voteStats = $state(await getVoteStats());
   let voteConfig = $state(await getPVConfig());
@@ -38,11 +42,10 @@
   let categoryEditSelectedCategoryConfig: {
     orderNumber: number;
     verifiedMappersRankedVote: boolean;
-    communityOnlyVote: boolean;
     madeByString: MadeByString | undefined;
     cardType: CardType;
   } = $state({ 
-    orderNumber: 0, verifiedMappersRankedVote: false, communityOnlyVote: false, madeByString: undefined, cardType: CardType.Map
+    orderNumber: 0, verifiedMappersRankedVote: false, madeByString: undefined, cardType: CardType.Map
   });
   let showEditVotingSettingsModal = $state(false);
 
@@ -127,15 +130,18 @@
 
 {#snippet categoryTable(data: IPublicVotingFinalistsConfig)}
   <div class="flex-col-center gap-2 bg-black/50 rounded-md w-md">
-    <div class="flex flex-row items-center justify-between gap-2 pt-2">
-      <p class="text-lg font-bold">{m[`common.sortedCategories.${data.categoryCode as SortedSubmissionsCategory}.title`]()} ({data.orderNumber})</p>
+    <div class="flex flex-row items-center justify-between gap-2 pt-2 px-2">
+      <p class="text-lg font-bold">{m[`common.sortedCategories.${data.categoryCode as SortedSubmissionsCategory}.dropdown`]()} ({data.orderNumber})</p>
+      {#if data.isRankedVoting}
+        <img src={award1} alt="Ranked Voting 1" class="w-6 h-6"/>
+      {/if}
+      <img src={awardc} alt="Community Voting" class="w-6 h-6"/>
       <Button type="button" onclick={() => {
         categoryEditSelectedCategory = data.categoryCode;
         categoryEditisNew = false;
         categoryEditSelectedCategoryConfig = {
           orderNumber: data.orderNumber,
-          verifiedMappersRankedVote: data.verifiedVotingConfig.isRankedVoting,
-          communityOnlyVote: data.verifiedVotingConfig.isCommunityOnly,
+          verifiedMappersRankedVote: data.isRankedVoting,
           madeByString: data.madeByString,
           cardType: data.cardType
         };
@@ -267,10 +273,6 @@
       </p>
       <input type="checkbox" name="verifiedMappersRankedVote" class="border rounded p-1" bind:checked={categoryEditSelectedCategoryConfig.verifiedMappersRankedVote} />
       <p>
-        Community Only Vote
-      </p>
-      <input type="checkbox" name="communityOnlyVote" class="border rounded p-1" bind:checked={categoryEditSelectedCategoryConfig.communityOnlyVote} />
-      <p>
         Made By String
       </p>
       <select name="madeByString" class="border rounded p-1" bind:value={categoryEditSelectedCategoryConfig.madeByString}>
@@ -302,10 +304,7 @@
             orderNumber: categoryEditSelectedCategoryConfig.orderNumber,
             madeByString: categoryEditSelectedCategoryConfig.madeByString,
             cardType: categoryEditSelectedCategoryConfig.cardType,
-            verifiedVotingConfig: {
-              isCommunityOnly: categoryEditSelectedCategoryConfig.communityOnlyVote,
-              isRankedVoting: categoryEditSelectedCategoryConfig.verifiedMappersRankedVote
-            }
+            isRankedVoting: categoryEditSelectedCategoryConfig.verifiedMappersRankedVote
           }
         });
         showAddEditCategoryModal = false;

@@ -1,6 +1,6 @@
 import { command, getRequestEvent, query } from "$app/server";
 import { PublicVotingConfig } from "../../lib/server/publicVotingConfig";
-import type { WhereOptions } from "sequelize";
+import { Op, type WhereOptions } from "sequelize";
 import { z } from "zod";
 import { SortedSubmissionsCategory } from "../../lib/shared/goodies";
 import { PublicVote, SortedSubmission } from "../../lib/server/database";
@@ -44,7 +44,7 @@ export const getPVConfig = query(async () => {
 
     let votes: PublicVote[] = await PublicVote.findAll({
         where: voteFindWhereOptions,
-    }).catch(() => []);
+    }).catch(() => []).then((votes) => votes.map((v) => v.toJSON()));
 
     return { config: {
         votingEnabled: config.config.votingEnabled,
@@ -78,7 +78,7 @@ export const vote = command(
         }
 
         if (voteIsRanked) {
-            if (!categoryConfig.verifiedVotingConfig.isRankedVoting) {
+            if (!categoryConfig.isRankedVoting) {
                 throw new Error("Ranked voting is not allowed for this category");
             }
 
@@ -86,6 +86,7 @@ export const vote = command(
                 where: {
                     userId: user.beatSaverId ?? user.id,
                     service: user.beatSaverId ? `beatsaver` : user.service,
+                    category: category,
                     score: vote === `1` ? 1 : vote === `2` ? 2 : vote === `3` ? 3 : null,
                 },
             });
@@ -102,9 +103,23 @@ export const vote = command(
                     category: category,
                 });
             }
+
+            // prevent duplicates
+            await PublicVote.destroy({
+                where: {
+                    userId: user.beatSaverId ?? user.id,
+                    service: user.beatSaverId ? `beatsaver` : user.service,
+                    category: category,
+                    score: vote === `1` ? [2,3] : vote === `2` ? [1,3] : vote === `3` ? [1,2] : null,
+                    ssID,
+                },
+            });
+
+            console.log(`Ranked vote cast by user ${user.beatSaverId ?? user.id} for ssID: ${ssID}, category: ${category}`);
+            return { success: true };
         } else {
             // non-ranked voting
-            if (categoryConfig.verifiedVotingConfig.isRankedVoting && user.isVerifiedMapper) {
+            if (categoryConfig.isRankedVoting && user.isVerifiedMapper) {
                 throw new Error("Non-ranked voting is not allowed for this category");
             }
 
@@ -128,6 +143,7 @@ export const vote = command(
                     category: category,
                 });
             }
+            console.log(`Non-ranked vote cast by user ${user.beatSaverId ?? user.id} for ssID: ${ssID}, category: ${category}`);
             return { success: true };
         }
     }
@@ -153,6 +169,7 @@ export const clearVote = command(
 
         if (existingVote) {
             await existingVote.destroy();
+            console.log(`Vote cleared by user ${user.beatSaverId ?? user.id} for ssID: ${ssID}`);
             return { success: true };
         } else {
             return { success: false };

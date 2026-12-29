@@ -2,13 +2,15 @@
   import { m } from "../../lib/paraglide/messages";
   import loginbl from "#lib/media/loginbl.png";
   import loginbs from "#lib/media/loginbs.png";
-  import { setLocale } from "../../lib/paraglide/runtime";
-  import { getPVConfig } from "../api/pVoting.remote";
+  import { getLocale, setLocale } from "../../lib/paraglide/runtime";
+  import { clearVote, getPVConfig, vote } from "../api/pVoting.remote";
   import PublicVoteMap from "../../lib/components/maps/PublicVoteMap.svelte";
   import award1 from "#lib/media/icons/1-award.svg";
   import award2 from "#lib/media/icons/2-award.svg";
   import award3 from "#lib/media/icons/3-award.svg";
   import heartx from "#lib/media/icons/heart-x.svg";
+  import { toast, Toaster } from "svelte-sonner";
+  import type { SortedSubmissionsCategory } from "../../lib/shared/goodies.js";
 
   const { data: _internal } = $props();
   const { user } = $derived(_internal);
@@ -20,11 +22,50 @@
     voteConfig = await refreshedVoteConfig;
   }
 
-  const isVotingOpen = $derived(voteConfig.config.votingEnabled && voteConfig.config.votingStartDate <= new Date() && voteConfig.config.votingEndDate >= new Date());
+  const isVotingOpen = $derived(voteConfig.config.votingEnabled && new Date(voteConfig.config.votingStartDate) <= new Date() && new Date(voteConfig.config.votingEndDate) >= new Date());
+  const isVerifiedMapper = $derived(user?.isVerifiedMapper ?? false);
+
+  async function castVote(category: SortedSubmissionsCategory, ssID: number, name: string, score: `1` | `2` | `3` | `public` | `remove`) {
+    if (!user) {
+      toast.error(`You must be logged in to vote`);
+      return;
+    }
+
+    if (!isVotingOpen) {
+      toast.error(`Voting is not open`);
+      return;
+    }
+
+    if (!isVerifiedMapper && score !== `public` && score !== `remove`) {
+      toast.error(`Only verified mappers can cast ranked votes`);
+      return;
+    }
+
+    if (score === `remove`) {
+      toast.promise(
+        clearVote({ ssID }).then(() => refreshVoteConfig()),
+        {
+          loading: `Removing vote...`,
+          success: `Vote for ${name} removed successfully.`,
+          error: `Failed to remove vote for ${name}.`
+        }
+      );
+      return;
+    }
+
+    toast.promise(
+      vote({ category, ssID, vote: score }).then(() => refreshVoteConfig()),
+      {
+        loading: `Casting vote...`,
+        success: `Vote for ${name} cast successfully!`,
+        error: `Failed to cast vote for ${name}.`
+      }
+    );
+  }
 </script>
 
 <div class="my-8 flex flex-col items-center justify-center gap-4">
-  <div class="flex w-[90%] max-w-5xl flex-col rounded-lg bg-black/70 p-12 py-8 text-center text-wrap wrap-break-word not-md:p-4">
+  <div class="flex w-[90%] max-w-5xl flex-col rounded-lg bg-black/70 p-12 pt-8 pb-4 text-center text-wrap wrap-break-word not-md:p-4">
     <h1 class="text-4xl font-bold text-wrap">{m[`voting.title`]()}</h1>
     <h2 class="text-2xl font-bold text-wrap">{m[`voting.subtitle`]()}</h2>
     <p class="mt-4 text-lg/snug text-wrap [&>a]:text-cyan-300 [&>a]:transition-colors [&>a]:duration-150 [&>a]:hover:text-cyan-500 [&>a]:hover:underline">
@@ -32,7 +73,13 @@
       <br><br>
       {#if isVotingOpen}
         {@html m[`voting.description2Open`]({ 
-          closeDateStr: voteConfig.config.votingEndDate.toLocaleString(),
+          closeDateStr: voteConfig.config.votingEndDate.toLocaleString(getLocale(), {
+            year: `numeric`,
+            month: `long`,
+            day: `numeric`,
+            hour: `numeric`,
+            minute: `2-digit`
+          }),
           bSaberUrl: `https://bsaber.com/the-beastsaber-mapping-awards`
         })}
       {:else}
@@ -46,7 +93,7 @@
         <button class="rounded-md bg-black/50 px-2 py-1 transition-colors duration-150 hover:bg-gray-500/50" onclick={() => setLocale(lang.key)}>{lang.str}</button>
       {/each}
     </div>
-    <div class="mt-4">
+    <div class="mt-2">
       {#if !user}
       <p class="text-center text-lg/snug italic">{m[`homepage.form.notLoggedIn`]()}</p>
         <div class="flex flex-row flex-wrap items-center justify-center gap-2">
@@ -57,7 +104,7 @@
             <img src={loginbs} class="w-75 max-w-75 min-w-25" width="300px" alt="Login with BeatSaver" />
           </a>
         </div>
-      {:else if user &&user.service === `judgeId`}
+      {:else if user && user.service === `judgeId`}
         <div class="flex flex-col items-center justify-center gap-2">
           <p class="max-w-lg text-center text-lg/snug text-wrap italic">{m[`homepage.form.loggedInAsJudge`]()}</p>
           <div class="flex-row-col my-2 gap-4">
@@ -65,6 +112,15 @@
             <a class="rounded-lg bg-white/20 px-4 py-1 font-bold text-white hover:bg-white/30" href="/api/auth/logout">{m[`common.logout`]()}</a>
           </div>
         </div>
+      {:else}
+        <p class="text-center text-base/snug text-white/50">{m[`common.loggedInAs`]({
+          username: user.username
+        })}
+        {#if isVerifiedMapper}
+          <span class="text-white/50">• {m[`common.verifiedMapper`]()}</span>
+        {/if}
+         • <a href="/api/auth/logout" class="text-white/50 hover:underline">{m[`common.logout`]()}</a>
+        </p>
       {/if}
     </div>
   </div>
@@ -79,24 +135,42 @@
             <p class="text-center text-lg/snug italic text-white/50">{m[`voting.noFinalists`]()}</p>
           {:else}
             {#each category.finalists as finalist (finalist.ssID)}
-              {let isVoted = $derived(voteConfig.votes?.some(vote => vote.ssID === finalist.ssID))}
-              <PublicVoteMap {finalist} categoryConfig={category}>
+              {let isVoted1 = $derived(voteConfig.votes?.some(vote => vote.ssID === finalist.ssID && vote.score === 1))}
+              {let isVoted2 = $derived(voteConfig.votes?.some(vote => vote.ssID === finalist.ssID && vote.score === 2))}
+              {let isVoted3 = $derived(voteConfig.votes?.some(vote => vote.ssID === finalist.ssID && vote.score === 3))}
+              {let isVotedC = $derived(voteConfig.votes?.some(vote => vote.ssID === finalist.ssID && vote.score === null))}
+              {let showRankedButtons = $derived(user && category.isRankedVoting && isVerifiedMapper)}
+              <PublicVoteMap 
+                {finalist} 
+                categoryConfig={category} 
+                class="{user && !showRankedButtons ? `hover:shadow-[0_0_5px_5px_rgba(255,255,255,0.4)] cursor-pointer`: ``} 
+                {isVoted3 ? `shadow-[0_0_5px_2px_rgba(206,137,70,1)]!` : ``} 
+                {isVoted2 ? `shadow-[0_0_5px_2px_rgba(196,196,196,1)]!` : ``} 
+                {isVoted1 ? `shadow-[0_0_5px_2px_rgba(239,191,4,1)]!` : ``} 
+                {isVotedC ? `shadow-[0_0_5px_2px_rgba(2,255,2,1)]!` : ``} 
+                " 
+                onclick={() => {
+                  if (!user) return;
+                  if (!isVotedC && !isVoted1 && !isVoted2 && !isVoted3) {
+                    castVote(category.categoryCode, finalist.ssID, finalist.name, `public`);
+                  }
+              }}>
                 {#snippet baseButtons()}
-                    {#if isVoted}
-                      <button>
+                    {#if isVotedC || isVoted1 || isVoted2 || isVoted3}
+                      <button onclick={() => castVote(category.categoryCode, finalist.ssID, finalist.name, `remove`)}>
                         <img class="h-6 w-6" src={heartx} alt={`Remove Vote`} />
                       </button>
                     {/if}
                 {/snippet}
                 {#snippet extraButtons()}
-                    {#if category.verifiedVotingConfig.isRankedVoting}
-                      <button>
+                    {#if showRankedButtons}
+                      <button class={isVoted1 ? `bg-white/15!` : ``} onclick={() => castVote(category.categoryCode, finalist.ssID, finalist.name, `1`)}>
                         <img class="h-6 w-6" src={award1} alt={m[`voting.vote1st`]()} />
                       </button>
-                      <button>
+                      <button class={isVoted2 ? `bg-white/15!` : ``} onclick={() => castVote(category.categoryCode, finalist.ssID, finalist.name, `2`)}>
                         <img class="h-6 w-6" src={award2} alt={m[`voting.vote2nd`]()} />
                       </button>
-                      <button>
+                      <button class={isVoted3 ? `bg-white/15!` : ``} onclick={() => castVote(category.categoryCode, finalist.ssID, finalist.name, `3`)}>
                         <img class="h-6 w-6" src={award3} alt={m[`voting.vote3rd`]()} />
                       </button>
                     {/if}
@@ -109,3 +183,5 @@
     {/each}
   </div>
 </div>
+
+<Toaster richColors theme="dark" position="bottom-center" />

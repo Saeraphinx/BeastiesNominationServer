@@ -11,9 +11,18 @@
   import pDebounce from "p-debounce";
   import type { BSMap } from "../lib/shared/beatsaverTypes.js";
   import { getBeatSaverMaps } from "./api/judging.remote.js";
+  import { isVotingOpen } from "./api/pVoting.remote.js";
+  import { goto } from "$app/navigation";
 
   const { data: _internal } = $props();
   const { user } = $derived(_internal);
+
+  onMount(async () => {
+    const publicVotingConfig = await isVotingOpen();
+    if (publicVotingConfig) {
+      goto(`/voting`);
+    }
+  });
 
   let curCategory = $derived(submitMap.fields.category.value());
   let showOst = $derived(curCategory === SubmissionCategory.OST);

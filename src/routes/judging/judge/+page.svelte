@@ -36,7 +36,7 @@
   <div class="mt-4 flex-col-center gap-2 rounded-2xl bg-black/50 p-4">
     <p class="text-xl font-bold">Vote Summary</p>
     {#each Object.entries(voteSummary) as [category, summary]}
-      {let percentage = (summary.votes / (summary.submissionCount || 1)) * 100}
+      {let percentage = $derived((summary.votes / (summary.submissionCount || 1)) * 100)}
       <div class="grid grid-cols-[1fr_2fr] gap-4">
         <p>{m[`common.sortedCategories.${category as SortedSubmissionsCategory}.dropdown`]()}</p>
         <span class="w-64 rounded-2xl bg-gray-500">

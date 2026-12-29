@@ -9,33 +9,33 @@
   import openInNewTab from "#lib/media/icons/open-in-new.svg";
   import spotlight from "#lib/media/icons/spotlight.svg";
   import tv from "#lib/media/icons/tv-minimal-play.svg";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { m } from "../../paraglide/messages";
 
   let props: {
     finalist: IPublicVotingFinalistConfig;
     categoryConfig: IPublicVotingFinalistsConfig;
-    ringClass?: string;
+    class?: ClassValue;
     baseButtons?: Snippet;
     extraButtons?: Snippet;
   } & HTMLAttributes<HTMLDivElement> = $props();
 
   let divProps = $derived.by(() => {
-    const { finalist, categoryConfig, ringClass, baseButtons, extraButtons, ...rest } = props;
+    const { finalist, categoryConfig, class: className, baseButtons, extraButtons, ...rest } = props;
     return rest;
   });
 </script>
 
-<div class="relative flex w-md flex-row overflow-hidden rounded-2xl bg-black/50 {props.ringClass}" {...divProps}>
+<div class="relative flex w-md flex-row overflow-hidden rounded-2xl bg-black/50 {props.class}" {...divProps}>
   <div class="relative m-2 h-28 w-28">
-    <img class="h-28 w-28 min-w-28 rounded-2xl" src={`/voting/img/${props.finalist.ssID}.webp`} alt={`Cover of ${props.finalist.name}`} />
+    <img class="h-28 w-28 min-w-28 {props.categoryConfig.cardType == `user` ? `rounded-full` : `rounded-2xl`}" src={`/voting/img/${props.finalist.ssID}.webp`} alt={`Cover of ${props.finalist.name}`} />
     {#if props.finalist.difficulty && props.finalist.characteristic}
       <DiffIcon difficulty={props.finalist.difficulty} characteristic={props.finalist.characteristic} size="lg" class="absolute right-2 bottom-2" />
     {/if}
   </div>
-  <div class="flex flex-col justify-center {props.extraButtons ? `mr-16` : `mr-8`}">
+  <div class="flex flex-col justify-center {props.extraButtons ? `mr-18` : `mr-8`}">
     <p class="text-sm/tight text-gray-400">{props.finalist.artist}</p>
-    <p class="text-lg/tight font-bold">{props.finalist.name}</p>
+    <p class="{props.categoryConfig.cardType == `user` ? `ml-2 text-2xl/tight` : `text-xl/tight`} font-bold">{props.finalist.name}</p>
     <p class="text-base/tight text-gray-400">
         {#if props.categoryConfig.madeByString === MadeByString.Mapped}
           {m[`voting.mappedBy`]({ usernameStr: props.finalist.mapper })}
