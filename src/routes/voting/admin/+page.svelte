@@ -8,8 +8,6 @@
   import { m } from "../../../lib/paraglide/messages";
   import DiffIcon from "#lib/components/maps/DiffIcon.svelte";
   import award1 from "#lib/media/icons/1-award.svg";
-  import award2 from "#lib/media/icons/2-award.svg";
-  import award3 from "#lib/media/icons/3-award.svg";
   import awardc from "#lib/media/icons/community-award.svg";
 
   let voteStats = $state(await getVoteStats());
