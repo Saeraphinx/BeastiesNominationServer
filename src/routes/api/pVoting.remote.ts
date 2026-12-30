@@ -14,6 +14,14 @@ export const isVotingOpen = query(async () => {
 export const getPVConfig = query(async () => {
     const config = PublicVotingConfig.getInstance();
     const user = getUser();
+
+    // If voting is not enabled and the voting start date is in the future, return early for unauthenticated users
+    if (!config.config.votingEnabled && new Date() <= config.config.votingStartDate) {
+        if (!user || user.service !== `judgeId`) {
+            return { config: config.config, finalists: [] };
+        }
+    }
+
     if (!user) {
         return { config: config.config, finalists: config.finalistConfig };
     }
