@@ -78,7 +78,22 @@
     }}
   >
     {#if props.categoryConfig.cardType !== CardType.OST}
-      <a href={`https://beatsaver.com/maps/${props.finalist.bsr}`} target="_blank" rel="noopener noreferrer">
+      {const url = $derived.by(() => {
+        switch (props.categoryConfig.cardType) {
+          case CardType.Map:
+            return `https://beatsaver.com/maps/${props.finalist.bsr}`;
+            break;
+          case CardType.User:
+            return `https://beatsaver.com/profile/${props.finalist.bsr}`;
+            break;
+          case CardType.Playlist:
+            return `https://beatsaver.com/playlists/${props.finalist.bsr}`;
+            break;
+          default:
+            break;
+        }
+      })}
+      <a href={url} target="_blank" rel="noopener noreferrer">
         <img class="h-5 w-5" src={openInNewTab} alt={m[`voting.openInNewTab`]()} />
       </a>
       {#if props.finalist.preview && props.finalist.preview.startsWith(`http`)}
@@ -131,37 +146,14 @@
               }}
             >
               <select bind:value={selectedViewer}>
-                <option
-                  disabled={isArcViewerDisabled}
-                  value="arcviewer"
-                  onclick={() => {
-                    localStorage.setItem(`selectedViewer`, `arcviewer`);
-                  }}
-                >
-                  ArcViewer
-                </option>
-                <option
-                  disabled={isChroViewerDisabled}
-                  value="chroviewer"
-                  onclick={() => {
-                    localStorage.setItem(`selectedViewer`, `chroviewer`);
-                  }}
-                >
-                  ChroViewer
-                </option>
-                <option
-                  value="beatleader"
-                  onclick={() => {
-                    localStorage.setItem(`selectedViewer`, `beatleader`);
-                  }}
-                >
-                  BeatLeader Replayer
-                </option>
+                <option disabled={isArcViewerDisabled} value="arcviewer" onclick={() => localStorage.setItem(`selectedViewer`, `arcviewer`)}> ArcViewer </option>
+                <option disabled={isChroViewerDisabled} value="chroviewer" onclick={() => localStorage.setItem(`selectedViewer`, `chroviewer`)}> ChroViewer </option>
+                <option value="beatleader" onclick={() => localStorage.setItem(`selectedViewer`, `beatleader`)}> BeatLeader Replayer </option>
               </select>
               <Button
                 class="mt-2 bg-white/10 hover:bg-white/20"
                 onclick={() => {
-                  let difficultyNumber = $derived.by(() => {
+                  function getDiffNum() {
                     switch (props.finalist.difficulty) {
                       case "Easy":
                         return 1;
@@ -176,7 +168,7 @@
                       default:
                         return 0;
                     }
-                  });
+                  }
                   switch (selectedViewer) {
                     case `arcviewer`:
                       if (props.finalist.characteristic && props.finalist.difficulty) {
@@ -196,7 +188,7 @@
                       break;
                     case `chroviewer`:
                       if (props.finalist.characteristic && props.finalist.difficulty) {
-                        props.openPreview?.(`https://chroviewer.com/?map=${props.finalist.bsr}&characteristic=${props.finalist.characteristic}&difficulty=${difficultyNumber}`);
+                        props.openPreview?.(`https://chroviewer.com/?map=${props.finalist.bsr}&characteristic=${props.finalist.characteristic}&difficulty=${getDiffNum()}`);
                       } else {
                         props.openPreview?.(`https://chroviewer.com/?map=${props.finalist.bsr}`);
                       }

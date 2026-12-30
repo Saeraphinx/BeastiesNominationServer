@@ -2,7 +2,7 @@ import { command, query } from "$app/server";
 import { z } from "zod";
 import { getJudgeFromEvent } from "../../../lib/server/auth";
 import { PublicVotingConfig } from "../../../lib/server/publicVotingConfig";
-import { CardType, iPublicVotingFinalistConfigSchema, iPublicVotingFinalistsConfigSchema, SortedSubmissionsCategory, type IPublicVotingFinalistConfig } from "../../../lib/shared/goodies";
+import { CardType, iPublicVotingFinalistConfigSchema, iPublicVotingFinalistsConfigSchema, MadeByString, SortedSubmissionsCategory, type IPublicVotingFinalistConfig } from "../../../lib/shared/goodies";
 import { PublicVote, SortedSubmission } from "../../../lib/server/database";
 import { getMap, getPlaylist, getUser } from "../../../lib/shared/getMap";
 
@@ -59,7 +59,7 @@ export const getFinalistConfigFromSSID = query(
                 }
                 return {
                     ssID: ss.id,
-                    bsr: undefined,
+                    bsr: playlistData.playlist.playlistId.toString(),
                     artist: ``,
                     name: playlistData.playlist.name,
                     mapper: playlistData.playlist.owner.name,
@@ -77,7 +77,7 @@ export const getFinalistConfigFromSSID = query(
                 }
                 return {
                     ssID: ss.id,
-                    bsr: undefined,
+                    bsr: userData.id.toString(),
                     artist: ``,
                     name: userData.name,
                     mapper: ``,
@@ -151,10 +151,8 @@ export const resetCategories = command(z.object({
             categoryCode: category,
             orderNumber: i,
             cardType: CardType.Map,
-            verifiedVotingConfig: {
-                isCommunityOnly: false,
-                isRankedVoting: true,
-            },
+            isRankedVoting: true,
+            madeByString: MadeByString.Mapped,
             finalists: [],
         });
         console.log(`Category ${category} has been reset`);
@@ -205,10 +203,8 @@ export const addPVFinalist = command(
                 categoryCode: category,
                 orderNumber: config.finalistConfig.length,
                 cardType: CardType.Map,
-                verifiedVotingConfig: {
-                    isCommunityOnly: false,
-                    isRankedVoting: true,
-                },
+                isRankedVoting: true,
+                madeByString: MadeByString.Mapped,
                 finalists: [finalist],
             };
         }
@@ -269,3 +265,30 @@ export const updatePVFinalist = command(
         }
     }
 );
+
+export const fixMyFuckups = command(async () => {
+    const { judge } = await getJudgeFromEvent();
+    if (!judge.roles.includes("finalist-admin")) {
+        throw new Error("Unauthorized");
+    }
+
+    const config = PublicVotingConfig.getInstance();
+    // Implement the logic to fix the fuckups here
+    for (const category of Object.values(SortedSubmissionsCategory)) {
+        let categoryConfig = config.getCategory(category);
+        if (categoryConfig) {
+            if (categoryConfig.cardType == CardType.User || categoryConfig.cardType == CardType.Playlist) {
+                for (const finalist of categoryConfig.finalists) {
+                    if (!finalist.bsr) {
+                        console.log(`Finalist ${finalist.ssID} in category ${category} is missing bsr`);
+                        let ss = await getFinalistConfigFromSSID({ssID: finalist.ssID});
+                        if (ss && ss.bsr) {
+                            finalist.bsr = ss.bsr;
+                            console.log(`Finalist ${finalist.ssID} in category ${category} updated with bsr:`, ss.bsr);
+                        }
+                    }
+                }
+            }
+        }
+    }
+});

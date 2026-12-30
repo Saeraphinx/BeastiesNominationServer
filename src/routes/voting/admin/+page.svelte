@@ -1,8 +1,8 @@
 <script lang="ts">
+  import Button from "../../../lib/components/common/Button.svelte";
   import { CardType, CharacteristicEnum, DifficultyEnum, MadeByString, SortedSubmissionsCategory, type IPublicVotingFinalistConfig, type IPublicVotingFinalistsConfig } from "../../../lib/shared/goodies";
   import aether0 from "#lib/media/backgrounds/aether0.png";
-  import { addPVFinalist, getFinalistConfigFromSSID, getVoteStats, removePVFinalist, resetCategories, setCategoryConfig, setVotingSettings, updatePVFinalist } from "./admin.remote";
-  import Button from "../../../lib/components/common/Button.svelte";
+  import { addPVFinalist, fixMyFuckups, getFinalistConfigFromSSID, getVoteStats, removePVFinalist, resetCategories, setCategoryConfig, setVotingSettings, updatePVFinalist } from "./admin.remote";
   import { getPVConfig } from "../../api/pVoting.remote";
   import Dialog from "#lib/components/common/Dialog.svelte";
   import { m } from "../../../lib/paraglide/messages";
@@ -90,7 +90,8 @@
         <p class="text-xl">{voteStats.finalistCount}</p>
       </div>
     </div>
-    <div class="flex-row-center gap-2">
+    <div class="flex-row-center flex-wrap max-w-2xl gap-2">
+      <Button onclick={refreshVoteConfig}>Refresh Vote Config</Button>
       <Button onclick={() => {
         showAddEditCategoryModal = true
         categoryEditisNew = true;
@@ -118,6 +119,9 @@
           alert(`Click ${3 - resetClicks} more times to confirm reset`);
         }
       }}><span class="text-red-400">Reset All Categories</span></Button>
+      <Button onclick={async () => {
+        await fixMyFuckups();
+      }}><span class="text-red-500">Fix My Fuckups</span></Button>
     </div>
   </div>
   <div class="flex-row-center gap-4 flex-wrap">
