@@ -56,7 +56,6 @@
     "description1": "Over 2000 total submissions. 300+ mappers. 30 categories. 1 community.",
     "description2Open": "It's time to vote for the best of the best in the Beat Saber mapping community. You can only vote for one finalist per category, so choose wisely! Voting will close on {closeDateStr}. <a href=\"{bSaberUrl}\">Check out the BeastSaber website for more information.</a><br><br>You can come back and change your vote at anytime leading up to {closeDateStr}. After that, your votes will be locked in & counted up for the final awards show that premieres in February. We hope to see you there!",
     "description2Closed": "Voting is now closed. Your votes have been locked in & are being counted up for the final awards show that premieres in February. We hope to see you there! <a href=\"{bSaberUrl}\">Check out the BeastSaber website for more information.</a>",
-    "noFinalists": "No finalists have been added to this category yet.",
     "mappedBy": "Mapped by: {usernameStr}",
     "litBy": "Lit by: {usernameStr}",
     "madeBy": "Made by: {usernameStr}",
@@ -68,7 +67,17 @@
     "removeVote": "Remove Vote",
     "vote1st": "Vote 1st Place",
     "vote2nd": "Vote 2nd Place",
-    "vote3rd": "Vote 3rd Place"
+    "vote3rd": "Vote 3rd Place",
+    "mustBeLoggedIn": "You must be logged in to vote.",
+    "cannotBeJudge": "You are logged in as a judge and cannot vote with this account. Please log out and use your BeatSaver account.",
+    "votingNotOpen": "Voting is not open at this time.",
+    "onlyVerifiedMappersForRanked": "Only verified mappers can participate in ranked voting.",
+    "removingVote": "Removing your vote...",
+    "castingVote": "Casting your vote...",
+    "voteRemoved": "Your vote for {finalistName} has been removed.",
+    "voteCast": "Your vote for {finalistName} has been cast successfully!",
+    "failedToRemoveVote": "Failed to remove your vote for {finalistName}.",
+    "failedToCastVote": "Failed to cast your vote for {finalistName}."
   },
   "common": {
     "login": "Login",

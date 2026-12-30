@@ -27,22 +27,22 @@
 
   async function castVote(category: SortedSubmissionsCategory, ssID: number, name: string, score: `1` | `2` | `3` | `public` | `remove`) {
     if (!user) {
-      toast.error(`You must be logged in to vote`);
+      toast.error(m[`voting.mustBeLoggedIn`]());
       return;
     }
 
     if (user.service === `judgeId`) {
-      toast.error(`Judge ID users cannot vote`);
+      toast.error(m[`voting.cannotBeJudge`]());
       return;
     }
 
     if (!isVotingOpen) {
-      toast.error(`Voting is not open`);
+      toast.error(m[`voting.votingNotOpen`]());
       return;
     }
 
     if (!isVerifiedMapper && score !== `public` && score !== `remove`) {
-      toast.error(`Only verified mappers can cast ranked votes`);
+      toast.error(m[`voting.onlyVerifiedMappersForRanked`]());
       return;
     }
 
@@ -50,9 +50,9 @@
       toast.promise(
         clearVote({ ssID }).then(() => refreshVoteConfig()),
         {
-          loading: `Removing vote...`,
-          success: `Vote for ${name} removed successfully.`,
-          error: `Failed to remove vote for ${name}.`,
+          loading: m[`voting.removingVote`](),
+          success: m[`voting.voteRemoved`]({ finalistName: name }),
+          error: m[`voting.failedToRemoveVote`]({ finalistName: name }),
         }
       );
       return;
@@ -61,9 +61,9 @@
     toast.promise(
       vote({ category, ssID, vote: score }).then(() => refreshVoteConfig()),
       {
-        loading: `Casting vote...`,
-        success: `Vote for ${name} cast successfully!`,
-        error: `Failed to cast vote for ${name}.`,
+        loading: m[`voting.castingVote`](),
+        success: m[`voting.voteCast`]({ finalistName: name }),
+        error: m[`voting.failedToCastVote`]({ finalistName: name }),
       }
     );
   }
@@ -112,7 +112,7 @@
         </div>
       {:else if user && user.service === `judgeId`}
         <div class="flex flex-col items-center justify-center gap-2">
-          <p class="max-w-lg text-center text-lg/snug text-wrap italic">{m[`homepage.form.loggedInAsJudge`]()}</p>
+          <p class="max-w-lg text-center text-lg/snug text-wrap italic">{m[`voting.cannotBeJudge`]()}</p>
           <div class="flex-row-col my-2 gap-4">
             <a class="rounded-lg bg-white/20 px-4 py-1 font-bold text-white hover:bg-white/30" href="/judging">Judging Panel</a>
             <a class="rounded-lg bg-white/20 px-4 py-1 font-bold text-white hover:bg-white/30" href="/api/auth/logout">{m[`common.logout`]()}</a>
@@ -139,7 +139,7 @@
         <p class="text-center text-base text-wrap">{m[`common.sortedCategories.${category.categoryCode}.description`]()}</p>
         <div class="mt-4 flex-row-center flex-wrap gap-4">
           {#if category.finalists.length === 0}
-            <p class="text-center text-lg/snug text-white/50 italic">{m[`voting.noFinalists`]()}</p>
+            <p class="text-center text-lg/snug text-white/50 italic">No finalists have been added to this category yet.</p>
           {:else}
             {#each category.finalists as finalist (finalist.ssID)}
               {let isVoted1 = $derived(voteConfig.votes?.some((vote) => vote.ssID === finalist.ssID && vote.score === 1))}
@@ -168,7 +168,7 @@
                 {#snippet baseButtons()}
                   {#if isVotedC || isVoted1 || isVoted2 || isVoted3}
                     <button onclick={() => castVote(category.categoryCode, finalist.ssID, finalist.name, `remove`)}>
-                      <img class="h-5 w-5" src={heartx} alt={`Remove Vote`} />
+                      <img class="h-5 w-5" src={heartx} title={m[`voting.removeVote`]()} alt={m[`voting.removeVote`]()} />
                     </button>
                   {/if}
                 {/snippet}
