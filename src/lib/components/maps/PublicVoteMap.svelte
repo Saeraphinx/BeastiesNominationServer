@@ -33,7 +33,7 @@
 <div class="relative flex w-md not-lg:w-82 min-h-28 flex-row items-center overflow-hidden rounded-2xl bg-black/50 {props.class}" {...divProps}>
   <div class="relative m-2 h-24 w-24 not-sm:h-16 not-sm:w-16">
     <img class="h-24 w-24 min-w-24 not-sm:h-16 not-sm:w-16 not-sm:min-w-16 {props.categoryConfig.cardType == `user` ? `rounded-full` : `rounded-2xl`}" src={`/voting/img/${props.finalist.ssID}.webp`} alt={`Cover of ${props.finalist.name}`} />
-    {#if true || props.enableSubmittedIcon}
+    {#if props.enableSubmittedIcon}
       <div class="flex absolute top-1 left-1 bg-amber-600 w-6 h-6 rounded-full shadow shadow-black" >
         <img class="m-auto h-4 w-4" src={userStar} alt="Person with star" />
       </div>
