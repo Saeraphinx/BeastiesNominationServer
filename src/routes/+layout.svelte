@@ -8,7 +8,6 @@
 </script>
 
 <svelte:head>
-  <link href="https://fonts.googleapis.com/css?family=Lato" rel="stylesheet" />
   <link rel="icon" href={favicon} />
   {#if page.data.pageMetadata?.title && page.data.pageMetadata?.title.includes(" - ")}
     <title>{page.data.pageMetadata.title}</title>
@@ -48,7 +47,7 @@
     background: linear-gradient(127deg, #f708d4, #4808f7, #a24aff, #8f18f7, #f708e9);
     background-size: 1000% 1000%;
     animation: bg 90s ease infinite;
-    font-family: "Lato", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+    font-family: "Lato", "-apple-system", "BlinkMacSystemFont", "Noto Sans JP", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
     display: flex;
     flex-direction: column;
     justify-content: center;

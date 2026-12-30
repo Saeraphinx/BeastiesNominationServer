@@ -30,11 +30,11 @@
   });
 </script>
 
-<div class="relative flex w-md not-lg:w-82 min-h-28 flex-row items-center overflow-hidden rounded-2xl bg-black/50 {props.class}" {...divProps}>
+<div class="relative flex min-h-28 w-md flex-row items-center overflow-hidden rounded-2xl bg-black/50 not-lg:w-82 {props.class}" {...divProps}>
   <div class="relative m-2 h-24 w-24 not-sm:h-16 not-sm:w-16">
     <img class="h-24 w-24 min-w-24 not-sm:h-16 not-sm:w-16 not-sm:min-w-16 {props.categoryConfig.cardType == `user` ? `rounded-full` : `rounded-2xl`}" src={`/voting/img/${props.finalist.ssID}.webp`} alt={`Cover of ${props.finalist.name}`} />
     {#if props.enableSubmittedIcon}
-      <div class="flex absolute top-1 left-1 bg-amber-600 w-6 h-6 rounded-full shadow shadow-black" >
+      <div class="absolute top-1 left-1 flex h-6 w-6 rounded-full bg-amber-600 shadow shadow-black">
         <img class="m-auto h-4 w-4" src={userStar} alt="Person with star" />
       </div>
     {/if}
@@ -43,9 +43,9 @@
     {/if}
   </div>
   <div class="flex flex-col justify-center {props.enableExtraButtons ? `mr-18` : `mr-9`}">
-    <p class="text-sm/tight not-sm:text-[0.725rem]/tight text-gray-400">{props.finalist.artist}</p>
-    <p class="{props.categoryConfig.cardType == `user` ? `ml-2 text-xl/tight` : `text-lg/tight`} not-sm:text-base/tight font-bold">{props.finalist.name}</p>
-    <p class="text-base/tight not-sm:text-xs/tight text-gray-400">
+    <p class="text-sm/tight text-gray-400 not-sm:text-[0.725rem]/tight">{props.finalist.artist}</p>
+    <p class="{props.categoryConfig.cardType == `user` ? `ml-2 text-xl/tight` : `text-lg/tight`} font-bold not-sm:text-base/tight">{props.finalist.name}</p>
+    <p class="text-base/tight text-gray-400 not-sm:text-xs/tight">
       {#if props.categoryConfig.madeByString === MadeByString.Mapped}
         {m[`voting.mappedBy`]({ usernameStr: props.finalist.mapper })}
       {:else if props.categoryConfig.madeByString === MadeByString.Lit}
@@ -87,29 +87,76 @@
         </a>
       {:else}
         {#if props.categoryConfig.cardType === CardType.Map || props.finalist.preview}
+          {let isArcViewerDisabled = $derived(
+            [SortedSubmissionsCategory.ModdedMapOfTheYear, SortedSubmissionsCategory.Modchart, SortedSubmissionsCategory.LightshowVivify, SortedSubmissionsCategory.LightshowChromaPlus, SortedSubmissionsCategory.OST].includes(
+              props.categoryConfig.categoryCode
+            )
+          )}
+          {let isChroViewerDisabled = $derived([SortedSubmissionsCategory.OST, SortedSubmissionsCategory.LightshowVivify].includes(props.categoryConfig.categoryCode))}
+          <!-- svelte-ignore state_referenced_locally -->
+          {let selectedViewer = $state(isArcViewerDisabled ? `beatleader` : `arcviewer`)}
           {let showSelect = $state(false)}
-          <button onclick={() => (showSelect = !showSelect)}>
+          <button
+            onclick={() => {
+              showSelect = !showSelect;
+              let viewer = localStorage.getItem(`selectedViewer`) ?? `arcviewer`;
+              if (viewer == `arcviewer` && isArcViewerDisabled) {
+                viewer = Math.random() > 0.5 ? `chroviewer` : `beatleader`;
+              }
+              if (viewer == `chroviewer` && isChroViewerDisabled) {
+                viewer = `beatleader`;
+              }
+              selectedViewer = viewer;
+            }}
+          >
             <img class="h-5 w-5" src={spotlight} alt={m[`voting.preview`]()} />
           </button>
           {#if showSelect}
-            <!-- svelte-ignore state_referenced_locally -->
-            <span class="absolute right-0 my-auto h-full w-md" role="presentation" onclick={(e) => {
+            <span
+              class="absolute right-0 my-auto h-full w-md"
+              role="presentation"
+              onclick={(e) => {
                 e.stopPropagation();
-                showSelect = false
-            }}></span>
-            <!-- svelte-ignore state_referenced_locally -->
-            <div transition:fade={{ duration: 150 }} class="absolute right-0 my-auto flex h-full flex-col items-center justify-center rounded-r-2xl backdrop-blur-sm p-2 ml-16" role="presentation" onclick={(e) => {
+                showSelect = false;
+              }}
+            ></span>
+            <div
+              transition:fade={{ duration: 150 }}
+              class="absolute right-0 my-auto ml-16 flex h-full flex-col items-center justify-center rounded-r-2xl p-2 backdrop-blur-sm"
+              role="presentation"
+              onclick={(e) => {
                 if (e.target === e.currentTarget) {
                   showSelect = false;
                 }
-            }}>
-              {let isArcViewerDisabled = $derived([SortedSubmissionsCategory.ModdedMapOfTheYear, SortedSubmissionsCategory.Modchart, SortedSubmissionsCategory.LightshowVivify, SortedSubmissionsCategory.LightshowChromaPlus, SortedSubmissionsCategory.OST].includes(props.categoryConfig.categoryCode))}
-              {let isChroViewerDisabled = $derived([SortedSubmissionsCategory.OST, SortedSubmissionsCategory.LightshowVivify].includes(props.categoryConfig.categoryCode))}
-              {let selectedViewer = $state(isArcViewerDisabled ? isChroViewerDisabled ? `beatleader` : `chroviewer` : `arcviewer`)}
+              }}
+            >
               <select bind:value={selectedViewer}>
-                <option disabled={isArcViewerDisabled} selected={!isArcViewerDisabled} value="arcviewer">ArcViewer</option>
-                <option disabled={isChroViewerDisabled} value="chroviewer">ChroViewer</option>
-                <option value="beatleader">BeatLeader Replayer</option>
+                <option
+                  disabled={isArcViewerDisabled}
+                  value="arcviewer"
+                  onclick={() => {
+                    localStorage.setItem(`selectedViewer`, `arcviewer`);
+                  }}
+                >
+                  ArcViewer
+                </option>
+                <option
+                  disabled={isChroViewerDisabled}
+                  value="chroviewer"
+                  onclick={() => {
+                    localStorage.setItem(`selectedViewer`, `chroviewer`);
+                  }}
+                >
+                  ChroViewer
+                </option>
+                <option
+                  value="beatleader"
+                  onclick={() => {
+                    localStorage.setItem(`selectedViewer`, `beatleader`);
+                  }}
+                >
+                  BeatLeader Replayer
+                </option>
               </select>
               <Button
                 class="mt-2 bg-white/10 hover:bg-white/20"
