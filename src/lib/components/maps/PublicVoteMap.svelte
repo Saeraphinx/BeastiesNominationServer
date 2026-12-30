@@ -139,7 +139,9 @@
                       }
                       break;
                     case `beatleader`:
-                      if (props.finalist.characteristic && props.finalist.difficulty) {
+                      if (props.categoryConfig.cardType === `ost`) {
+                        props.openPreview?.(`https://replayer.beatleader.com/?hash=${props.finalist.preview}`);
+                      } else if (props.finalist.characteristic && props.finalist.difficulty) {
                         props.openPreview?.(`https://replayer.beatleader.com/?id=${props.finalist.bsr}&difficulty=${props.finalist.difficulty}&mode=${props.finalist.characteristic}`);
                       } else {
                         props.openPreview?.(`https://replayer.beatleader.com/?id=${props.finalist.bsr}`);
