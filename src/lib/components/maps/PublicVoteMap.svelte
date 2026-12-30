@@ -5,17 +5,20 @@
   import cloud from "#lib/media/icons/cloud-download.svg";
   import openInNewTab from "#lib/media/icons/open-in-new.svg";
   import spotlight from "#lib/media/icons/spotlight.svg";
+  import userStar from "#lib/media/icons/user-star.svg";
   import tv from "#lib/media/icons/tv-minimal-play.svg";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { m } from "../../paraglide/messages";
   import Button from "../common/Button.svelte";
   import { fade } from "svelte/transition";
+  import { MediaQuery } from "svelte/reactivity";
 
   let props: {
     finalist: IPublicVotingFinalistConfig;
     categoryConfig: IPublicVotingFinalistsConfig;
     class?: ClassValue;
     enableExtraButtons?: boolean;
+    enableSubmittedIcon?: boolean;
     baseButtons?: Snippet;
     extraButtons?: Snippet;
     openPreview?: (url: string) => void;
@@ -27,17 +30,22 @@
   });
 </script>
 
-<div class="relative flex w-md flex-row overflow-hidden rounded-2xl bg-black/50 {props.class}" {...divProps}>
-  <div class="relative m-2 h-24 w-24">
-    <img class="h-24 w-24 min-w-24 {props.categoryConfig.cardType == `user` ? `rounded-full` : `rounded-2xl`}" src={`/voting/img/${props.finalist.ssID}.webp`} alt={`Cover of ${props.finalist.name}`} />
+<div class="relative flex w-md not-lg:w-82 min-h-28 flex-row items-center overflow-hidden rounded-2xl bg-black/50 {props.class}" {...divProps}>
+  <div class="relative m-2 h-24 w-24 not-sm:h-16 not-sm:w-16">
+    <img class="h-24 w-24 min-w-24 not-sm:h-16 not-sm:w-16 not-sm:min-w-16 {props.categoryConfig.cardType == `user` ? `rounded-full` : `rounded-2xl`}" src={`/voting/img/${props.finalist.ssID}.webp`} alt={`Cover of ${props.finalist.name}`} />
+    {#if true || props.enableSubmittedIcon}
+      <div class="flex absolute top-1 left-1 bg-amber-600 w-6 h-6 rounded-full shadow shadow-black" >
+        <img class="m-auto h-4 w-4" src={userStar} alt="Person with star" />
+      </div>
+    {/if}
     {#if props.finalist.difficulty && props.finalist.characteristic}
-      <DiffIcon difficulty={props.finalist.difficulty} characteristic={props.finalist.characteristic} size="lg" class="absolute right-1 bottom-1" />
+      <DiffIcon difficulty={props.finalist.difficulty} characteristic={props.finalist.characteristic} size={new MediaQuery("(min-width: 640px)").current ? "lg" : "sm"} class="absolute right-1 bottom-1 shadow shadow-black" />
     {/if}
   </div>
   <div class="flex flex-col justify-center {props.enableExtraButtons ? `mr-18` : `mr-9`}">
-    <p class="text-sm/tight text-gray-400">{props.finalist.artist}</p>
-    <p class="{props.categoryConfig.cardType == `user` ? `ml-2 text-xl/tight` : `text-lg/tight`} font-bold">{props.finalist.name}</p>
-    <p class="text-base/tight text-gray-400">
+    <p class="text-sm/tight not-sm:text-[0.725rem]/tight text-gray-400">{props.finalist.artist}</p>
+    <p class="{props.categoryConfig.cardType == `user` ? `ml-2 text-xl/tight` : `text-lg/tight`} not-sm:text-base/tight font-bold">{props.finalist.name}</p>
+    <p class="text-base/tight not-sm:text-xs/tight text-gray-400">
       {#if props.categoryConfig.madeByString === MadeByString.Mapped}
         {m[`voting.mappedBy`]({ usernameStr: props.finalist.mapper })}
       {:else if props.categoryConfig.madeByString === MadeByString.Lit}

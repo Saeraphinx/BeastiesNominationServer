@@ -23,7 +23,7 @@
       case "sm":
         return { div: "w-6 h-6", img: "w-4 h-4 m-auto" };
       case "lg":
-        return { div: "w-8 h-8", img: "w-6 h-6 m-auto" };
+        return { div: "w-8 h-8", img: "w-5 h-5 m-auto" };
     }
   });
 
