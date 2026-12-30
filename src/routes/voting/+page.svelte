@@ -11,9 +11,13 @@
   import heartx from "#lib/media/icons/heart-x.svg";
   import { toast, Toaster } from "svelte-sonner";
   import type { SortedSubmissionsCategory } from "../../lib/shared/goodies.js";
+  import Dialog from "../../lib/components/common/Dialog.svelte";
 
   const { data: _internal } = $props();
   const { user } = $derived(_internal);
+
+  let viewPreview = $state(false);
+  let viewerIframeSrc = $state(``);
 
   let voteConfig = $state(await getPVConfig());
   async function refreshVoteConfig() {
@@ -142,11 +146,11 @@
             <p class="text-center text-lg/snug text-white/50 italic">No finalists have been added to this category yet.</p>
           {:else}
             {#each category.finalists as finalist (finalist.ssID)}
-              {let isVoted1 = $derived(voteConfig.votes?.some((vote) => vote.ssID === finalist.ssID && vote.score === 1))}
-              {let isVoted2 = $derived(voteConfig.votes?.some((vote) => vote.ssID === finalist.ssID && vote.score === 2))}
-              {let isVoted3 = $derived(voteConfig.votes?.some((vote) => vote.ssID === finalist.ssID && vote.score === 3))}
-              {let isVotedC = $derived(voteConfig.votes?.some((vote) => vote.ssID === finalist.ssID && vote.score === null))}
-              {let showRankedButtons = $derived(user && category.isRankedVoting && isVerifiedMapper)}
+              {let isVoted1 = $derived(!!voteConfig.votes?.some((vote) => vote.ssID === finalist.ssID && vote.score === 1))}
+              {let isVoted2 = $derived(!!voteConfig.votes?.some((vote) => vote.ssID === finalist.ssID && vote.score === 2))}
+              {let isVoted3 = $derived(!!voteConfig.votes?.some((vote) => vote.ssID === finalist.ssID && vote.score === 3))}
+              {let isVotedC = $derived(!!voteConfig.votes?.some((vote) => vote.ssID === finalist.ssID && vote.score === null))}
+              {let showRankedButtons = $derived(!!(user && category.isRankedVoting && isVerifiedMapper))}
               <PublicVoteMap
                 {finalist}
                 categoryConfig={category}
@@ -157,6 +161,10 @@
                 {isVoted1 ? `shadow-[0_0_5px_2px_rgba(239,191,4,1)]!` : ``} 
                 {isVotedC ? `shadow-[0_0_5px_2px_rgba(2,255,2,1)]!` : ``} 
                 "
+                openPreview={(url) => {
+                  viewerIframeSrc = url;
+                  viewPreview = true;
+                }}
                 onclick={() => {
                   if (!user) return;
                   if (showRankedButtons) return;
@@ -193,6 +201,10 @@
     {/each}
   </div>
 </div>
+
+<Dialog bind:showDialog={viewPreview} class="m-auto flex h-full w-full items-center justify-center bg-black/30" contentClass="">
+  <iframe onclick={(e) => e.stopPropagation()} role="presentation" src={viewerIframeSrc} class="z-20 h-[80%] w-[90%]" title="Map Preview" frameborder="0"></iframe>
+</Dialog>
 
 <Toaster richColors theme="dark" position="bottom-center" toastOptions={{
     class: `mb-2`
