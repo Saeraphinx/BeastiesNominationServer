@@ -1,11 +1,11 @@
 {
   "$schema": "https://inlang.com/schema/inlang-message-format",
-  "title": "2026 ビーストセイバー・マッピング・アワード推薦フォーム",
+  "title": "2026 ビーストセイバー・マッピング・アワード",
   "homepage": {
     "title": "ビーストセイバー・マッピング・アワード",
     "subtitle": "略して The Beasties - マッパーによる、マッパーのための賞",
     "descriptionNoLinks": "ビーストセイバー・マッピング・アワード、通称 The Beastiesとは毎年開催されているマッピング賞であり、Beat Saber譜面にある幅広いカテゴリーの中から最高品質の物を祝うイベントです。今年の推薦の対象は2025年12月1日0:00 UTC（世界標準時間）から、2026年11月30日23:59 UTC（日本時間では12月1日午前8:59まで）にリリースされた譜面です。",
-    "description": "ビーストセイバー・マッピング・アワード、通称 The Beastiesとは毎年開催されているマッピング賞であり、Beat Saber譜面にある幅広いカテゴリーの中から最高品質の物を祝うイベントです。今年の推薦の対象は2025年12月1日0:00 UTC（世界標準時間）から、2026年11月30日23:59 UTC（日本時間では12月1日午前8:59まで）にリリースされた譜面です。 <br><br>下記のフォームから自分の一番好きな対象譜面を2026年ビーストセイバー・マッピング・アワードに推薦することができます。各カテゴリーや基準につきましては<a href=\"{bSaberUrl}\">BeastSaber公式サイト</a>をご確認ください。昨年からの変更点もここからご確認いただけます。また、 <a href=\"{countId}\">このページの一番下</a>では各カテゴリーの現在の推薦数を確認することもできます。 ",
+    "description": "ビーストセイバー・マッピング・アワード、通称 The Beastiesとは毎年開催されているマッピング賞であり、Beat Saber譜面にある幅広いカテゴリーの中から最高品質の物を祝うイベントです。今年の推薦の対象は2025年12月1日0:00 UTC（世界標準時間）から、2026年11月30日23:59 UTC（日本時間では12月1日午前8:59まで）にリリースされた譜面です。 <br><br>下記のフォームから自分の一番好きな対象譜面を2026年ビーストセイバー・マッピング・アワードに推薦することができます。各カテゴリーや基準につきましては<a href=\"{bSaberUrl}\">BeastSaber公式サイト</a>をご確認ください。昨年からの変更点もここからご確認いただけます。また、 <a href=\"{countId}\">このページの一番下</a>では各カテゴリーの現在の推薦数を確認することもできます。",
     "supportBeasties": {
       "title": "ビーストセイバーをサポートする",
       "description": "BeastSaberやビーストセイバー・マッピング・アワードを応援したい方は、是非BeastSaberのパトロン（支援者）になる事をご検討ください。皆様からのご支援はBeastSaberのサイトの運営維持費や、ビーストセイバー・マッピング・アワードのようなイベントの開催にあてられます。皆様からご支援いただき、誠にありがとうございます。"
@@ -51,21 +51,31 @@
   "voting": {
     "title": "ビーストセイバー・マッピング・アワード",
     "subtitle": "略して The Beasties - マッパーによる、マッパーのための賞",
-    "description1": "応募総数 2,000 件以上。マッパー 300 名＋。カテゴリー 32 個。コミュニティ 1 つ。",
-    "description2Open": "Beat Saber マッピング コミュニティの頂点に投票する時が来ました。１カテゴリーにつきファイナリスト 1 名にしか投票できないため、慎重に選んでください。<br><br>投票は {closeDateStr} に終了します。<a href=\"https://bsaber.com/posts/the-beasties-2025-nominees\">詳細については、BeastSaber の Web サイトをご確認ください。</a>",
+    "description1": "応募総数 1,800 件以上。マッパー 200 名＋。カテゴリー 30 個。コミュニティ 1 つ。",
+    "description2Open": "Beat Saber マッピング コミュニティの頂点に投票する時が来ました。１カテゴリーにつきファイナリスト 1 名にしか投票できないため、慎重に選んでください。<br><br>投票は {closeDateStr} に終了します。<a href=\"https://bsaber.com/posts/the-beasties-2025-nominees\">詳細については、BeastSaber の Web サイトをご確認ください。</a><br><br>{closeDateStr}までは投票した譜面は変更可能ですが、それ以降は２月に開催される授賞式に向けて集計が行われます。授賞式も是非ご参加ください！",
     "description2Closed": "投票は完了いたしまして、2月に公開される受賞式に向けて集計されました。授賞式にも是非ご来場ください！<a href=\"{bSaberUrl}\"> 詳細につきましては、BeastSaberのWebサイトをご確認ください</a>",
     "mappedBy": "マッパー {usernameStr}",
-    "litBy": "Lit by: {usernameStr}",
-    "madeBy": "Made by: {usernameStr}",
-    "organizedBy": "Organized by: {usernameStr}",
+    "litBy": "ライター: {usernameStr}",
+    "madeBy": "作者: {usernameStr}",
+    "organizedBy": "主催: {usernameStr}",
     "openInNewTab": "新しいタブで開く",
     "openOnBeatSaver": "BeatSaverページを新しいタブで開く",
     "oneClickInstall": "ワンクリックインストール",
-    "preview": "Preview",
+    "preview": "プレビュー",
     "removeVote": "投票を削除",
     "vote1st": "1位として投票",
     "vote2nd": "2位として投票",
-    "vote3rd": "3位として投票"
+    "vote3rd": "3位として投票",
+    "mustBeLoggedIn": "投票するにはログインしてください",
+    "cannotBeJudge": "審査員アカウントでは投票できません。投票するには、一度ログアウトしてからBeatLeader、またはBeatSaverのアカウントでログインしてください。",
+    "votingNotOpen": "現在投票は受け付けておりません。",
+    "onlyVerifiedMappersForRanked": "Verifiedマッパーのみがランク譜面の投票ができます。",
+    "removingVote": "投票削除中…",
+    "castingVote": "投票中…",
+    "voteRemoved": "{finalistName} の投票が削除されました。",
+    "voteCast": "{finalistName} が投票されました！",
+    "failedToRemoveVote": "{finalistName} の投票を取り消すことが出来ませんでした。",
+    "failedToCastVote": "{finalistName} の投票が出来ませんでした。"
   },
   "common": {
     "login": "ログイン",
@@ -297,7 +307,7 @@
       "Lightshow-Vanilla": {
         "title": "ベスト・バニラライトショー (Best Vanilla Lightshow)",
         "dropdown": "ベスト・バニラライトショー (Best Vanilla Lightshow)",
-        "description": "最高のバニラライト。modを使用せずV1及びV2ライティングシステムのみを使用し、音楽を完璧に表現するだけでなく、プレイ中に心揺さぶるライティングを実現します。"
+        "description": "最高のバニラライト。modを使用せず公式のライティングシステムのみを使用し、音楽を完璧に表現するだけでなく、プレイ中に心揺さぶるライティングを実現します。"
       },
       "Lightshow-VanillaPlus": {
         "title": "ベスト・バニラ＋ライトショー (Best Vanilla+ Lightshow)",
