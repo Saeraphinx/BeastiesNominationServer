@@ -222,11 +222,7 @@ export const iPublicVotingConfigSchema = z.object({
 
 export const iPublicVotingFinalistConfigSchema = z.object({
     ssID: z.number(),
-    bsr: z
-        .string()
-        .min(5)
-        .max(5)
-        .regex(/^[1234567890abcdef]+$/).optional(),
+    bsr: z.string().optional(),
     name: z.string(),
     artist: z.string().optional(),
     mapper: z.string(),
