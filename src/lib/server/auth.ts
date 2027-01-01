@@ -103,7 +103,12 @@ export class BeatLeaderAuthHelper extends OAuth2Helper {
 
         let json = (await req.json()) as any;
         if (`mapperId` in json) {
-            return json.mapperId;
+            const mapperId = parseInt(json.mapperId);
+            if (mapperId && !isNaN(mapperId) && mapperId > 0) {
+                return mapperId.toString();
+            } else {
+                return null;
+            }
         } else {
             return null;
         }
