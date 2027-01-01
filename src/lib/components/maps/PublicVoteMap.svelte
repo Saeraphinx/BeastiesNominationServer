@@ -97,7 +97,6 @@
           <img class="h-5 w-5" src={openInNewTab} alt={m[`voting.openInNewTab`]()} />
         </a>
     {/if}
-    {$inspect(props.finalist.preview)}
     {#if props.finalist.preview && props.finalist.preview.startsWith(`http`)}
       <a href={props.finalist.preview} target="_blank" rel="noopener noreferrer">
         <img class="h-5 w-5" src={tv} alt={m[`voting.preview`]()} />
@@ -171,28 +170,29 @@
                       return 0;
                   }
                 }
+                let bsrKey = props.finalist.preview ?? props.finalist.bsr;
                 switch (selectedViewer) {
                   case `arcviewer`:
                     if (props.finalist.characteristic && props.finalist.difficulty) {
-                      props.openPreview?.(`https://allpoland.github.io/ArcViewer/?id=${props.finalist.bsr}&mode=${props.finalist.characteristic}&difficulty=${props.finalist.difficulty}`);
+                      props.openPreview?.(`https://allpoland.github.io/ArcViewer/?id=${bsrKey}&mode=${props.finalist.characteristic}&difficulty=${props.finalist.difficulty}`);
                     } else {
-                      props.openPreview?.(`https://allpoland.github.io/ArcViewer/?id=${props.finalist.bsr}`);
+                      props.openPreview?.(`https://allpoland.github.io/ArcViewer/?id=${bsrKey}`);
                     }
                     break;
                   case `beatleader`:
                     if (props.categoryConfig.cardType === `ost`) {
                       props.openPreview?.(`https://replayer.beatleader.com/?hash=${props.finalist.preview}`);
                     } else if (props.finalist.characteristic && props.finalist.difficulty) {
-                      props.openPreview?.(`https://replayer.beatleader.com/?id=${props.finalist.bsr}&difficulty=${props.finalist.difficulty}&mode=${props.finalist.characteristic}`);
+                      props.openPreview?.(`https://replayer.beatleader.com/?id=${bsrKey}&difficulty=${props.finalist.difficulty}&mode=${props.finalist.characteristic}`);
                     } else {
-                      props.openPreview?.(`https://replayer.beatleader.com/?id=${props.finalist.bsr}`);
+                      props.openPreview?.(`https://replayer.beatleader.com/?id=${bsrKey}`);
                     }
                     break;
                   case `chroviewer`:
                     if (props.finalist.characteristic && props.finalist.difficulty) {
-                      props.openPreview?.(`https://chroviewer.com/?map=${props.finalist.bsr}&characteristic=${props.finalist.characteristic}&difficulty=${getDiffNum()}`);
+                      props.openPreview?.(`https://chroviewer.com/?map=${bsrKey}&characteristic=${props.finalist.characteristic}&difficulty=${getDiffNum()}`);
                     } else {
-                      props.openPreview?.(`https://chroviewer.com/?map=${props.finalist.bsr}`);
+                      props.openPreview?.(`https://chroviewer.com/?map=${bsrKey}`);
                     }
                     break;
                   default:
