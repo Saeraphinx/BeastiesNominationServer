@@ -35,7 +35,7 @@ export const GET: RequestHandler = async ({ url, cookies, getClientAddress }) =>
     const authSession = await SessionHelper.createAuthSession(user.id, {
         username: user.name,
         service: `beatleader`,
-        isVerifiedMapper: await checkIfVerifiedMapper(user.id),
+        isVerifiedMapper: beatSaverId ? await checkIfVerifiedMapper(beatSaverId) : false,
         beatSaverId: beatSaverId,
         avatarUrl: null,
     });
