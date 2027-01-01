@@ -77,132 +77,133 @@
       e.stopPropagation();
     }}
   >
-    {#if props.categoryConfig.cardType !== CardType.OST}
-      {const url = $derived.by(() => {
-        switch (props.categoryConfig.cardType) {
-          case CardType.Map:
-            return `https://beatsaver.com/maps/${props.finalist.bsr}`;
-            break;
-          case CardType.User:
-            return `https://beatsaver.com/profile/${props.finalist.bsr}`;
-            break;
-          case CardType.Playlist:
-            return `https://beatsaver.com/playlists/${props.finalist.bsr}`;
-            break;
-          default:
-            break;
-        }
-      })}
-      <a href={url} target="_blank" rel="noopener noreferrer">
-        <img class="h-5 w-5" src={openInNewTab} alt={m[`voting.openInNewTab`]()} />
-      </a>
-      {#if props.finalist.preview && props.finalist.preview.startsWith(`http`)}
-        <a href={props.finalist.preview} target="_blank" rel="noopener noreferrer">
-          <img class="h-5 w-5" src={tv} alt={m[`voting.preview`]()} />
+    {#if props.categoryConfig.categoryCode !== SortedSubmissionsCategory.OST}
+        {const url = $derived.by(() => {
+          switch (props.categoryConfig.cardType) {
+            case CardType.Map:
+              return `https://beatsaver.com/maps/${props.finalist.bsr}`;
+              break;
+            case CardType.User:
+              return `https://beatsaver.com/profile/${props.finalist.bsr}`;
+              break;
+            case CardType.Playlist:
+              return `https://beatsaver.com/playlists/${props.finalist.bsr}`;
+              break;
+            default:
+              break;
+          }
+        })}
+        <a href={url} target="_blank" rel="noopener noreferrer">
+          <img class="h-5 w-5" src={openInNewTab} alt={m[`voting.openInNewTab`]()} />
         </a>
-      {:else}
-        {#if props.categoryConfig.cardType === CardType.Map || props.finalist.preview}
-          {let isArcViewerDisabled = $derived(
-            [SortedSubmissionsCategory.ModdedMapOfTheYear, SortedSubmissionsCategory.Modchart, SortedSubmissionsCategory.LightshowVivify, SortedSubmissionsCategory.LightshowChromaPlus, SortedSubmissionsCategory.OST].includes(
-              props.categoryConfig.categoryCode
-            )
-          )}
-          {let isChroViewerDisabled = $derived([SortedSubmissionsCategory.OST, SortedSubmissionsCategory.LightshowVivify].includes(props.categoryConfig.categoryCode))}
-          <!-- svelte-ignore state_referenced_locally -->
-          {let selectedViewer = $state(isArcViewerDisabled ? `beatleader` : `arcviewer`)}
-          {let showSelect = $state(false)}
-          <button
-            onclick={() => {
-              showSelect = !showSelect;
-              let viewer = localStorage.getItem(`selectedViewer`) ?? `arcviewer`;
-              if (viewer == `arcviewer` && isArcViewerDisabled) {
-                viewer = Math.random() > 0.5 ? `chroviewer` : `beatleader`;
+    {/if}
+    {$inspect(props.finalist.preview)}
+    {#if props.finalist.preview && props.finalist.preview.startsWith(`http`)}
+      <a href={props.finalist.preview} target="_blank" rel="noopener noreferrer">
+        <img class="h-5 w-5" src={tv} alt={m[`voting.preview`]()} />
+      </a>
+    {:else}
+      {#if props.categoryConfig.cardType === CardType.Map || props.finalist.preview}
+        {let isArcViewerDisabled = $derived(
+          [SortedSubmissionsCategory.ModdedMapOfTheYear, SortedSubmissionsCategory.Modchart, SortedSubmissionsCategory.LightshowVivify, SortedSubmissionsCategory.LightshowChromaPlus, SortedSubmissionsCategory.OST].includes(
+            props.categoryConfig.categoryCode
+          )
+        )}
+        {let isChroViewerDisabled = $derived([SortedSubmissionsCategory.OST, SortedSubmissionsCategory.LightshowVivify].includes(props.categoryConfig.categoryCode))}
+        <!-- svelte-ignore state_referenced_locally -->
+        {let selectedViewer = $state(isArcViewerDisabled ? `beatleader` : `arcviewer`)}
+        {let showSelect = $state(false)}
+        <button
+          onclick={() => {
+            showSelect = !showSelect;
+            let viewer = localStorage.getItem(`selectedViewer`) ?? `arcviewer`;
+            if (viewer == `arcviewer` && isArcViewerDisabled) {
+              viewer = Math.random() > 0.5 ? `chroviewer` : `beatleader`;
+            }
+            if (viewer == `chroviewer` && isChroViewerDisabled) {
+              viewer = `beatleader`;
+            }
+            selectedViewer = viewer;
+          }}
+        >
+          <img class="h-5 w-5" src={spotlight} alt={m[`voting.preview`]()} />
+        </button>
+        {#if showSelect}
+          <span
+            class="absolute right-0 my-auto h-full w-md"
+            role="presentation"
+            onclick={(e) => {
+              e.stopPropagation();
+              showSelect = false;
+            }}
+          ></span>
+          <div
+            transition:fade={{ duration: 150 }}
+            class="absolute right-0 my-auto ml-16 flex h-full flex-col items-center justify-center rounded-r-2xl p-2 backdrop-blur-sm"
+            role="presentation"
+            onclick={(e) => {
+              if (e.target === e.currentTarget) {
+                showSelect = false;
               }
-              if (viewer == `chroviewer` && isChroViewerDisabled) {
-                viewer = `beatleader`;
-              }
-              selectedViewer = viewer;
             }}
           >
-            <img class="h-5 w-5" src={spotlight} alt={m[`voting.preview`]()} />
-          </button>
-          {#if showSelect}
-            <span
-              class="absolute right-0 my-auto h-full w-md"
-              role="presentation"
-              onclick={(e) => {
-                e.stopPropagation();
+            <select bind:value={selectedViewer}>
+              <option disabled={isArcViewerDisabled} value="arcviewer" onclick={() => localStorage.setItem(`selectedViewer`, `arcviewer`)}> ArcViewer </option>
+              <option disabled={isChroViewerDisabled} value="chroviewer" onclick={() => localStorage.setItem(`selectedViewer`, `chroviewer`)}> ChroViewer </option>
+              <option value="beatleader" onclick={() => localStorage.setItem(`selectedViewer`, `beatleader`)}> BeatLeader Replayer </option>
+            </select>
+            <Button
+              class="mt-2 bg-white/10 hover:bg-white/20"
+              onclick={() => {
+                function getDiffNum() {
+                  switch (props.finalist.difficulty) {
+                    case "Easy":
+                      return 1;
+                    case "Normal":
+                      return 3;
+                    case "Hard":
+                      return 5;
+                    case "Expert":
+                      return 7;
+                    case "ExpertPlus":
+                      return 9;
+                    default:
+                      return 0;
+                  }
+                }
+                switch (selectedViewer) {
+                  case `arcviewer`:
+                    if (props.finalist.characteristic && props.finalist.difficulty) {
+                      props.openPreview?.(`https://allpoland.github.io/ArcViewer/?id=${props.finalist.bsr}&mode=${props.finalist.characteristic}&difficulty=${props.finalist.difficulty}`);
+                    } else {
+                      props.openPreview?.(`https://allpoland.github.io/ArcViewer/?id=${props.finalist.bsr}`);
+                    }
+                    break;
+                  case `beatleader`:
+                    if (props.categoryConfig.cardType === `ost`) {
+                      props.openPreview?.(`https://replayer.beatleader.com/?hash=${props.finalist.preview}`);
+                    } else if (props.finalist.characteristic && props.finalist.difficulty) {
+                      props.openPreview?.(`https://replayer.beatleader.com/?id=${props.finalist.bsr}&difficulty=${props.finalist.difficulty}&mode=${props.finalist.characteristic}`);
+                    } else {
+                      props.openPreview?.(`https://replayer.beatleader.com/?id=${props.finalist.bsr}`);
+                    }
+                    break;
+                  case `chroviewer`:
+                    if (props.finalist.characteristic && props.finalist.difficulty) {
+                      props.openPreview?.(`https://chroviewer.com/?map=${props.finalist.bsr}&characteristic=${props.finalist.characteristic}&difficulty=${getDiffNum()}`);
+                    } else {
+                      props.openPreview?.(`https://chroviewer.com/?map=${props.finalist.bsr}`);
+                    }
+                    break;
+                  default:
+                    break;
+                }
                 showSelect = false;
               }}
-            ></span>
-            <div
-              transition:fade={{ duration: 150 }}
-              class="absolute right-0 my-auto ml-16 flex h-full flex-col items-center justify-center rounded-r-2xl p-2 backdrop-blur-sm"
-              role="presentation"
-              onclick={(e) => {
-                if (e.target === e.currentTarget) {
-                  showSelect = false;
-                }
-              }}
             >
-              <select bind:value={selectedViewer}>
-                <option disabled={isArcViewerDisabled} value="arcviewer" onclick={() => localStorage.setItem(`selectedViewer`, `arcviewer`)}> ArcViewer </option>
-                <option disabled={isChroViewerDisabled} value="chroviewer" onclick={() => localStorage.setItem(`selectedViewer`, `chroviewer`)}> ChroViewer </option>
-                <option value="beatleader" onclick={() => localStorage.setItem(`selectedViewer`, `beatleader`)}> BeatLeader Replayer </option>
-              </select>
-              <Button
-                class="mt-2 bg-white/10 hover:bg-white/20"
-                onclick={() => {
-                  function getDiffNum() {
-                    switch (props.finalist.difficulty) {
-                      case "Easy":
-                        return 1;
-                      case "Normal":
-                        return 3;
-                      case "Hard":
-                        return 5;
-                      case "Expert":
-                        return 7;
-                      case "ExpertPlus":
-                        return 9;
-                      default:
-                        return 0;
-                    }
-                  }
-                  switch (selectedViewer) {
-                    case `arcviewer`:
-                      if (props.finalist.characteristic && props.finalist.difficulty) {
-                        props.openPreview?.(`https://allpoland.github.io/ArcViewer/?id=${props.finalist.bsr}&mode=${props.finalist.characteristic}&difficulty=${props.finalist.difficulty}`);
-                      } else {
-                        props.openPreview?.(`https://allpoland.github.io/ArcViewer/?id=${props.finalist.bsr}`);
-                      }
-                      break;
-                    case `beatleader`:
-                      if (props.categoryConfig.cardType === `ost`) {
-                        props.openPreview?.(`https://replayer.beatleader.com/?hash=${props.finalist.preview}`);
-                      } else if (props.finalist.characteristic && props.finalist.difficulty) {
-                        props.openPreview?.(`https://replayer.beatleader.com/?id=${props.finalist.bsr}&difficulty=${props.finalist.difficulty}&mode=${props.finalist.characteristic}`);
-                      } else {
-                        props.openPreview?.(`https://replayer.beatleader.com/?id=${props.finalist.bsr}`);
-                      }
-                      break;
-                    case `chroviewer`:
-                      if (props.finalist.characteristic && props.finalist.difficulty) {
-                        props.openPreview?.(`https://chroviewer.com/?map=${props.finalist.bsr}&characteristic=${props.finalist.characteristic}&difficulty=${getDiffNum()}`);
-                      } else {
-                        props.openPreview?.(`https://chroviewer.com/?map=${props.finalist.bsr}`);
-                      }
-                      break;
-                    default:
-                      break;
-                  }
-                  showSelect = false;
-                }}
-              >
-                <p>{m[`voting.preview`]()}</p>
-              </Button>
-            </div>
-          {/if}
+              <p>{m[`voting.preview`]()}</p>
+            </Button>
+          </div>
         {/if}
       {/if}
     {/if}
